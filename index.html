@@ -18,10 +18,10 @@ small{color:#9bb2cb}.ok{color:#6be0af}.warn{color:#ffc270}
 </style>
 </head>
 <body><main>
-<small>STEP 02 / BLE + RPC DIAGNOSTICS · v0.3</small>
+<small>STEP 02 / BLE + RPC DIAGNOSTICS · v0.4</small>
 <h1>NFC Lab</h1><p>Diagnostica Bluetooth del tuo Flipper Zero. Solo diagnostica: nessuna modifica persistente o accesso alle tessere.</p>
 <section><h2>Ambiente</h2><dl><dt>Contesto sicuro</dt><dd id="secure"></dd><dt>Web Bluetooth</dt><dd id="support"></dd><dt>Browser</dt><dd id="browser"></dd></dl><p>Su iPhone apri questa pagina in Bluefy. Attiva il Bluetooth del Flipper e scollega eventuali altre app connesse.</p></section>
-<section><h2>Dispositivo</h2><dl><dt>Stato GATT</dt><dd id="status" role="status">Disconnesso</dd><dt>Stato RPC</dt><dd id="health" role="status">Non verificato</dd><dt>Ultima risposta</dt><dd id="last-response">—</dd><dt>Nome</dt><dd id="name">—</dd><dt>Batteria</dt><dd id="battery">—</dd><dt>Servizio seriale</dt><dd id="serial">—</dd></dl><div class="actions"><button id="connect" class="primary">Cerca e connetti</button><button id="reconnect" disabled>Riconnetti ultimo Flipper</button><button id="inspect" disabled>Verifica servizi</button><button id="disconnect" disabled>Disconnetti</button></div><p><small>Verifica automatica ogni 15 secondi in primo piano e al ritorno nella pagina. La riconnessione dopo un aggiornamento dipende da Bluefy.</small></p></section>
+<section><h2>Dispositivo</h2><dl><dt>Stato GATT</dt><dd id="status" role="status">Disconnesso</dd><dt>Stato RPC</dt><dd id="health" role="status">Non verificato</dd><dt>Ultima risposta</dt><dd id="last-response">—</dd><dt>Riconnessione</dt><dd id="retry-state" role="status">Inattiva</dd><dt>Visibilità</dt><dd id="page-state">—</dd><dt>Nome</dt><dd id="name">—</dd><dt>Batteria</dt><dd id="battery">—</dd><dt>Servizio seriale</dt><dd id="serial">—</dd></dl><div class="actions"><button id="connect" class="primary">Cerca e connetti</button><button id="reconnect" disabled>Riconnetti ultimo Flipper</button><button id="inspect" disabled>Verifica servizi</button><button id="disconnect" disabled>Disconnetti</button></div><p><label><input type="checkbox" id="auto-reconnect" checked> Riconnessione automatica</label></p><p><label><input type="checkbox" id="background-retry" checked> Tentativi anche in background (se consentiti)</label></p><p><label><input type="checkbox" id="keep-awake"> Mantieni schermo acceso</label> <small id="wake-state"></small></p><p><small id="recover-support"></small></p><p><small>Il ping avviene in primo piano. In background la connessione non viene chiusa volontariamente e la riconnessione è best effort. Disconnetti interrompe anche i tentativi automatici.</small></p></section>
 <section><h2>RPC · Step 02</h2><p>Comandi diagnostici: ping, versione protocollo e informazioni dispositivo. Nessuna modifica persistente.</p><dl><dt>Risultato</dt><dd id="rpc-status" role="status">Da testare</dd><dt>Ping</dt><dd id="latency">—</dd><dt>Versione RPC</dt><dd id="rpc-version">—</dd></dl><div class="actions"><button id="ping" class="primary" disabled>Test ping</button><button id="version" disabled>Versione RPC</button><button id="device-info-btn" disabled>Info dispositivo</button></div><pre id="device-info"></pre><small>Le informazioni del dispositivo possono includere identificativi: non condividerli pubblicamente.</small></section><section><h2>Log diagnostico</h2><div class="actions"><button id="copy">Copia log</button><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><p id="copy-status" role="status"></p><textarea id="copy-area" hidden readonly style="width:100%;min-height:150px;font-size:16px" aria-label="Log da copiare"></textarea><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
 </main>
 <script type="module">
@@ -33,35 +33,49 @@ const INFO = '0000180a-0000-1000-8000-00805f9b34fb';
 const services = [SERIAL, BATTERY, INFO];
 let device = null, server = null, busy = false;
 let lastVerified=0, needsCheck=false, lastDeviceId=null;
+let wanted=false, retryAt=0, retryCount=0, needsInspect=false, retryBlocked=false, connectInFlight=null, generation=0, leaving=false;
+const delays=[1000,2000,4000,8000,16000,30000];
+const readPref=(key,fallback)=>{try{const v=localStorage.getItem('nfc-lab-'+key);return v===null?fallback:v==='1';}catch(e){return fallback;}};
+const savePref=(key,v)=>{try{localStorage.setItem('nfc-lab-'+key,v?'1':'0');}catch(e){}};
+const autoEnabled=()=>$('auto-reconnect').checked;
+const bgEnabled=()=>$('background-retry').checked;
+const reusable=()=>!!(device&&device.id&&device.id===lastDeviceId || lastDeviceId&&canRecover());
+function scheduleRetry(immediate=false){if(!wanted||!autoEnabled()||retryBlocked||!reusable()||leaving||server)return;if(!retryAt||immediate)retryAt=Date.now()+(immediate?0:delays[Math.min(retryCount,delays.length-1)]);controls();}
+function stopRetries(){retryAt=0;retryCount=0;retryBlocked=false;}
+function setWanted(value){wanted=value;savePref('wanted',value);if(!value)stopRetries();}
+function retryLabel(){if(connectInFlight&&!server)return 'Attesa connessione GATT';if(!wanted)return 'Inattiva';if(!autoEnabled())return 'Automatica disattivata';if(retryBlocked||!server&&!reusable())return 'Seleziona il Flipper manualmente';if(server)return 'Pronta';if(document.hidden&&!bgEnabled())return 'In pausa fino al rientro';return retryAt?'Prossimo tentativo tra '+Math.max(0,Math.ceil((retryAt-Date.now())/1000))+' s':'In attesa';}
 try{lastDeviceId=localStorage.getItem('nfc-lab-last-device');}catch(e){}
 const canRecover=()=>typeof navigator.bluetooth?.getDevices==='function';
 function rememberDevice(){if(!device?.id)return;lastDeviceId=device.id;try{localStorage.setItem('nfc-lab-last-device',lastDeviceId);}catch(e){}}
 function setHealth(message,cls=''){const el=$('health');el.textContent=message;el.className=cls;}
-function verified(){lastVerified=Date.now();$('last-response').textContent=new Date(lastVerified).toLocaleTimeString('it-IT');if(!document.hidden){needsCheck=false;setHealth('Risponde','ok');}else{needsCheck=true;setHealth('In sospeso','warn');}}
+function verified(){if(!server||!device?.gatt?.connected)return;rememberDevice();setWanted(true);stopRetries();lastVerified=Date.now();$('last-response').textContent=new Date(lastVerified).toLocaleTimeString('it-IT');if(!document.hidden){needsCheck=false;setHealth('Risponde','ok');}else{needsCheck=true;setHealth('In sospeso','warn');}}
 function bounded(p,label,ms=8000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+': timeout')),ms)})]).finally(()=>clearTimeout(timer));}
 const supported = typeof navigator.bluetooth?.requestDevice === 'function';
 function log(message) {
-  $('log').textContent += '[' + new Date().toLocaleTimeString('it-IT') + '] ' + message + '\n';
+  $('log').textContent = ($('log').textContent + '[' + new Date().toLocaleTimeString('it-IT') + '] ' + message + '\n').slice(-40000);
   $('log').scrollTop = $('log').scrollHeight;
 }
 function error(e) { return (e?.name || 'Errore') + ': ' + (e?.message || String(e)); }
 function state(message) { $('status').textContent = message; }
 function controls() {
   const connected = !!(server && device?.gatt?.connected);
-  $('connect').disabled = busy || connected || !supported || !window.isSecureContext;
+  $('connect').disabled = busy || !!connectInFlight || connected || !supported || !window.isSecureContext;
   $('inspect').disabled = busy || !connected;
-  $('disconnect').disabled = busy || !connected;
-  $('reconnect').disabled = busy || connected || !supported || !window.isSecureContext || !(device?.id&&device.id===lastDeviceId || lastDeviceId&&canRecover());
-  for(const id of ['ping','version','device-info-btn']) $(id).disabled=busy||!connected;
+  $('disconnect').disabled = !(connected||wanted||busy||connectInFlight);
+  $('disconnect').textContent=connected?'Disconnetti':'Annulla connessione';
+  $('reconnect').disabled = busy || !!connectInFlight || connected || !supported || !window.isSecureContext || !reusable();
+  $('retry-state').textContent=retryLabel();
+  $('page-state').textContent=document.hidden?'Background (best effort)':'Primo piano';
+  for(const id of ['ping','version','device-info-btn']) $(id).disabled=busy||!connected||document.hidden;
 }
 function reset() {
-  clearRpc(); server = null; $('battery').textContent = '—'; $('serial').textContent = '—';
+  clearRpc(); server = null; needsInspect=false; $('battery').textContent = '—'; $('serial').textContent = '—';
   lastVerified=0; needsCheck=false; setHealth('Non connesso','warn'); $('last-response').textContent='—';
   $('latency').textContent='—'; $('rpc-version').textContent='—'; $('device-info').textContent='';
-  state('Disconnesso'); controls();
+  state('Disconnesso'); controls(); scheduleRetry();
 }
 function onDisconnect(event) {
-  if (event.target !== device) return;
+  if (event.target !== device || device?.gatt?.connected) return;
   reset(); log('Connessione BLE terminata.');
 }
 async function inspect() {
@@ -75,7 +89,7 @@ async function inspect() {
         const service = await bounded(active.getPrimaryService(uuid),'Servizio GATT');
         if (server !== active) break;
         log(label + ': trovato (' + uuid + ')');
-        if (uuid === SERIAL) { $('serial').textContent = 'Rilevato'; rememberDevice(); }
+        if (uuid === SERIAL) { $('serial').textContent = 'Rilevato'; }
         if (uuid === BATTERY) {
           try {
             const characteristic = await bounded(service.getCharacteristic(LEVEL),'Caratteristica batteria');
@@ -101,8 +115,13 @@ async function inspect() {
     }
   } finally { busy = false; controls(); }
 }
-async function connectDevice(reuse=false) {
-  if(busy||server)return;
+async function connectDevice(reuse=false,automatic=false) {
+  if(busy||server||connectInFlight||leaving)return;
+  if(automatic&&(!wanted||!autoEnabled()||retryBlocked||document.hidden&&!bgEnabled()))return;
+  const token=++generation;
+  if(!automatic){stopRetries();if(!reuse)setWanted(false);else setWanted(true);}
+  retryAt=0;
+  if(automatic)retryCount++;
   busy=true; controls(); state(reuse?'Riconnessione…':'Ricerca dispositivo…');
   try {
     let selected;
@@ -112,28 +131,50 @@ async function connectDevice(reuse=false) {
         const known=await bounded(navigator.bluetooth.getDevices(),'Dispositivi autorizzati');
         selected=known.find(d=>d.id===lastDeviceId);
       }
-      if(!selected)throw Error('Dispositivo non recuperabile: usa Cerca e connetti');
+      if(!selected){retryBlocked=true;throw Error('Dispositivo non recuperabile: usa Cerca e connetti');}
     }else selected=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
+    if(token!==generation||leaving)return;
     if(device)device.removeEventListener('gattserverdisconnected',onDisconnect);
     device=selected; device.addEventListener('gattserverdisconnected',onDisconnect);
     $('name').textContent=device.name||'(senza nome)';
-    log('Selezionato: '+(device.name||'(senza nome)'));
+    log((automatic?'Tentativo automatico '+retryCount+': ':'Selezionato: ')+(device.name||'(senza nome)'));
     state('Connessione GATT…');
     if(!device.gatt)throw Error('GATT non disponibile');
-    server=await device.gatt.connect();
-    if(!device.gatt.connected)throw Error('Connessione non attiva');
-    state('Connesso'); setHealth('Da verificare','warn'); needsCheck=true;
+    const attempt=device;
+    let expired=false;
+    const raw=Promise.resolve(attempt.gatt.connect());
+    connectInFlight=raw;
+    raw.then(()=>{
+      if((expired||token!==generation||leaving)&&attempt.gatt.connected)attempt.gatt.disconnect();
+    },()=>{}).finally(()=>{
+      if(connectInFlight===raw)connectInFlight=null;
+      controls();
+    }).catch(e=>log('Chiusura tentativo: '+error(e)));
+    let gatt;
+    try{gatt=await bounded(raw,'Connessione GATT',12000);}
+    catch(e){expired=true;try{attempt.gatt.disconnect();}catch(_){}throw e;}
+    if(token!==generation||leaving){if(attempt.gatt.connected)attempt.gatt.disconnect();return;}
+    if(!attempt.gatt.connected)throw Error('Connessione non attiva');
+    server=gatt;
+    state('Connesso'); setHealth('Da verificare','warn'); needsCheck=true;needsInspect=true;
     $('rpc-status').textContent='Da testare';
     log('Connessione GATT riuscita.');
-    await inspect();
-  }catch(e){if(device?.gatt?.connected)device.gatt.disconnect();reset();log(error(e));}
-  finally{busy=false;controls();}
+    if(!document.hidden){await inspect();if(server)needsInspect=false;}
+  }catch(e){
+    if(device?.gatt?.connected)device.gatt.disconnect();
+    reset();log(error(e));
+    if(reuse&&['NotAllowedError','SecurityError','NotSupportedError'].includes(e?.name))retryBlocked=true;
+  }finally{busy=false;controls();if(!server)scheduleRetry();}
   if(server&&!document.hidden)void checkConnection(true);
 }
 $('connect').addEventListener('click',()=>connectDevice(false));
 $('reconnect').addEventListener('click',()=>connectDevice(true));
 $('inspect').addEventListener('click', inspect);
-$('disconnect').addEventListener('click', () => { if(device?.gatt?.connected) device.gatt.disconnect(); reset(); });
+$('disconnect').addEventListener('click', () => {
+  ++generation;setWanted(false);
+  try{if(device?.gatt)device.gatt.disconnect();}catch(e){log(error(e));}
+  reset();$('rpc-status').textContent='Disconnessione manuale';log('Disconnessione manuale: tentativi annullati.');
+});
 $('clear').addEventListener('click', () => { $('log').textContent = ''; });
 $('export').addEventListener('click', () => {
   const blob = new Blob([$('log').textContent],{type:'text/plain;charset=utf-8'});
@@ -252,7 +293,7 @@ async function rpcAction(action){
       $('device-info').textContent=lines.join('\n');
       $('rpc-status').textContent='Informazioni ricevute ('+lines.length+')';
     }
-    verified();
+    if(server&&device?.gatt?.connected)verified();
   }catch(e){
     $('rpc-status').textContent=error(e);log('RPC: '+error(e));
     if(device?.gatt?.connected)device.gatt.disconnect();
@@ -275,6 +316,7 @@ $('copy').addEventListener('click',async()=>{
 
 async function checkConnection(force=false){
   if(document.hidden||busy||!server)return;
+  if(needsInspect){await inspect();if(!server||busy||document.hidden)return;needsInspect=false;}
   if(!device?.gatt?.connected){log('Monitor: GATT non attivo.');reset();return;}
   if(!force&&!needsCheck&&Date.now()-lastVerified<15000)return;
   busy=true; controls(); setHealth('Verifica in corso','warn');
@@ -293,25 +335,82 @@ async function checkConnection(force=false){
     reset();
   }finally{busy=false;controls();}
 }
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){if(server){needsCheck=true;setHealth('In sospeso','warn');}return;}
+function resume(){
+  leaving=false;
+  if(document.hidden)return;
   if(server){needsCheck=true;void checkConnection(true);}
-  else controls();
-});
-window.addEventListener('pageshow',()=>{
-  if(server){needsCheck=true;void checkConnection(true);}else controls();
-});
-window.addEventListener('pagehide',()=>{
-  // Best effort: release a page that is navigating away. Not guaranteed on iOS.
-  if(device?.gatt?.connected)device.gatt.disconnect();
-  reset();
-});
-setInterval(()=>{
-  if(document.hidden||busy)return;
+  else if(wanted&&autoEnabled()&&!retryBlocked)scheduleRetry(true);
+  controls();void syncWake();
+}
+function tick(){
+  controls();
+  if(leaving||busy||connectInFlight)return;
   if(server&&!device?.gatt?.connected){log('Monitor: connessione GATT persa.');reset();}
-  else if(server)void checkConnection();
-},2000);
-
+  if(server){if(!document.hidden)void checkConnection();return;}
+  if(wanted&&autoEnabled()&&!retryBlocked&&reusable()&&(!document.hidden||bgEnabled())){
+    if(!retryAt)scheduleRetry();
+    if(retryAt&&Date.now()>=retryAt)void connectDevice(true,true);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(server){needsCheck=true;setHealth('In sospeso','warn');}void syncWake();controls();return;}
+  resume();
+});
+window.addEventListener('focus',resume);
+window.addEventListener('pageshow',resume);
+window.addEventListener('pagehide',event=>{
+  // A bfcache page is suspended, not disposed. Do not disconnect just for backgrounding.
+  leaving=true;
+  if(server){needsCheck=true;setHealth('In sospeso','warn');}
+  if(!event.persisted){
+    ++generation;
+    try{if(device?.gatt)device.gatt.disconnect();}catch(e){}
+    reset();
+  }
+  void syncWake();
+});
+let wake=null, wakeBusy=false, nativeWake=false;
+async function syncWake(){
+  if(wakeBusy)return;
+  wakeBusy=true;
+  try{
+    const enabled=$('keep-awake').checked&&!document.hidden&&!leaving;
+    if(!enabled){
+      if(wake){const old=wake;wake=null;await old.release();}
+      if(nativeWake){await Promise.resolve(navigator.bluetooth.setScreenDimEnabled(true));nativeWake=false;}
+      $('wake-state').textContent=$('keep-awake').checked?'In pausa':'Disattivato';
+    }else if(typeof navigator.bluetooth?.setScreenDimEnabled==='function'){
+      if(!nativeWake){await Promise.resolve(navigator.bluetooth.setScreenDimEnabled(false));nativeWake=true;}
+      $('wake-state').textContent='Richiesto a Bluefy';
+    }else if(navigator.wakeLock?.request){
+      if(!wake||wake.released){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{$('wake-state').textContent='Rilasciato dal sistema';});}
+      $('wake-state').textContent='Attivo';
+    }else $('wake-state').textContent='Non supportato';
+  }catch(e){$('wake-state').textContent='Non disponibile';log('Schermo: '+error(e));}
+  finally{wakeBusy=false;}
+}
+$('auto-reconnect').checked=readPref('auto',true);
+$('background-retry').checked=readPref('bg',true);
+$('keep-awake').checked=false;
+wanted=!!lastDeviceId&&readPref('wanted',false);
+$('recover-support').textContent=canRecover()?'Recupero autorizzazioni getDevices disponibile (da verificare).':'getDevices non disponibile: dopo refresh potrebbe servire Cerca e connetti.';
+$('auto-reconnect').addEventListener('change',()=>{savePref('auto',autoEnabled());if(!autoEnabled())stopRetries();else scheduleRetry(true);controls();});
+$('background-retry').addEventListener('change',()=>{savePref('bg',bgEnabled());if(bgEnabled())scheduleRetry(true);controls();});
+$('keep-awake').addEventListener('change',()=>void syncWake());
+// Bluefy exposes an app-state callback in some versions. Its boolean polarity is
+// not documented in the public release notes; use it as a wake-up hint only.
+try{
+  if(/Bluefy/i.test(navigator.userAgent)&&window.BLENative&&typeof window.BLENative==='object'){
+    const bridge=window.BLENative,prev=bridge.notifyAppState;
+    bridge.notifyAppState=function(status){
+      try{if(typeof prev==='function')prev.call(this,status);}catch(e){}
+      log('Bluefy app-state: '+String(status));
+      if(!document.hidden){needsCheck=true;setTimeout(()=>{if(!document.hidden)resume();},250);}
+    };
+  }
+}catch(e){log('Bridge Bluefy non disponibile: '+error(e));}
+setInterval(tick,2000);
+if(wanted&&autoEnabled())scheduleRetry(true);
 $('secure').textContent = window.isSecureContext ? 'Sì' : 'No: usa HTTPS';
 $('support').textContent = supported ? 'Disponibile' : 'Non disponibile: usa Bluefy su iOS';
 $('support').className = supported ? 'ok' : 'warn';
