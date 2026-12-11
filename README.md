@@ -51,3 +51,24 @@ Supersedes v0.3's foreground-only reconnect policy. After a successful RPC reply
 Background attempts are enabled by default but can be disabled. Keep the existing connection on visibility changes and bfcache suspension; attempt GATT reconnect when JavaScript is allowed to run, postpone service discovery and RPC ping until foreground. Full page navigation releases the old session best effort. Focus, pageshow, visibilitychange, and the optional Bluefy app-state bridge trigger recovery. The undocumented boolean polarity of the bridge is not assumed. Reacquire services and notifications after reconnect. The optional keep-awake control uses Bluefy's setScreenDimEnabled(false) if exposed, otherwise Screen Wake Lock API. No background execution guarantee when iOS suspends or terminates the browser; this is not native state restoration.
 
 Mock checks passed for script initialization, verified ping, disconnect scheduling, reconnect with renewed notification subscription, and cancellation of retry intent. Real hardware tests: leave Bluefy for 30–60 seconds; lock screen; power-cycle Flipper; reload after successful ping; explicitly disconnect and ensure it stays disconnected. In Bluefy settings check the allowed BLE peripheral manager and permit the owned Flipper for background connection if exposed. Cloudflare deployment and device behavior not verified here.
+
+## v0.6 — NFC Workspace
+
+The initial NFC interface has three tabs: NFC, Archivio, Dispositivo. The device tab retains v0.5 connection, reconnection, background handling and RPC diagnostics. The header displays GATT/RPC availability in every tab.
+
+### First real NFC test
+
+1. On the Flipper, open NFC → Read, scan a personally owned test tag and save the result.
+2. Open the v0.6 website in Bluefy and connect the Flipper; wait for RPC verification.
+3. Return to NFC and select File dal Flipper. The app reads the contents of /ext/nfc using the official storage ListRequest (7) / ListResponse (8).
+4. Open a directory if needed, then select Leggi on a .nfc file. The app reads that file using storage ReadRequest (9) / ReadResponse (10), reassembles chunks and checks the advertised file size.
+5. Inspect metadata, Classic sector coverage and data blocks, or Ultralight/NTAG page coverage. Unknown bytes are not assumed to be zero. Classic sector trailers and manufacturer block raw bytes are excluded from display; comparison excludes them. Other device formats have metadata only.
+6. Alternatively select Importa file .nfc to open a local backup without Bluetooth. Explicitly save a backup to the browser archive if desired; search, reopen, delete and compare two Classic backups of the same type. The original backup is stored locally only after confirmation and may contain sensitive data. It is not encrypted by the app. No cloud synchronization.
+
+The firmware RPC interface supports saved-file transfer; this release does not provide direct NFC RF scan from the phone, card emulation, writes, or key recovery. No FAP or firmware modifications are required for the proposed saved-file workflow. Compatibility of the new storage requests with the installed firmware and Bluefy is still unverified on hardware.
+
+Transport now splits requests into at most 20-byte BLE writes, checks available buffer capacity before sending and parses repeated ListResponse entries. File transfers are bounded at 128 KiB and RPC response parts at 256, with a 10-second reply deadline. Raw storage payloads are omitted from diagnostic hex logging. Local archive capped at 30 items subject to browser storage quota.
+
+Checks passed in isolated JS simulation: initialization, Classic 1K/4K sector geometry, exclusion of trailers, unknown-byte coverage, NTAG pages, backup comparison, directory confinement, repeated protobuf entries, fragmented frame reconstruction and invalid input rejection. Physical transfer and deployment remain to be verified.
+
+Protocol: https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/storage.proto ; firmware storage handler: https://github.com/flipperdevices/flipperzero-firmware/blob/dev/applications/services/rpc/rpc_storage.c .
