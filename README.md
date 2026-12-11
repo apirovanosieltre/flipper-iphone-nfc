@@ -31,3 +31,11 @@ References:
 - https://developer.mozilla.org/en-US/docs/Web/API/Bluetooth/requestDevice
 - https://docs.flipper.net/zero/mobile-app
 - https://github.com/EstebanFuentealba/flipper-zero-bluetooth-serial-poc
+
+## Step 2 (v0.2): read-only RPC diagnostics
+
+After the confirmed iPhone/Bluefy GATT test, the page now exposes three manually triggered RPC requests: ping (echo), protocol version and device information. It subscribes to the Flipper-to-client characteristic, reads the big-endian flow-control buffer capacity, and sends only short length-delimited protobuf requests (at most 20 bytes) through the client-to-Flipper characteristic. It correlates responses by command ID, handles fragmented frames and multipart device info, and disconnects on RPC errors to reset the stream. No NFC or persistent write operation is provided.
+
+Test in order: connect, Test ping, Versione RPC, Info dispositivo. On an error, reconnect and use Copia log (manual selection fallback), without needing downloads. Device information and raw diagnostic frames may contain identifiers; redact before sharing publicly. The ping time includes BLE setup on the first request. Codec vectors and fragmented/combined response parsing checked in isolation; physical RPC and Cloudflare deployment remain to be verified.
+
+Protocol references: https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/flipper.proto and https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/system.proto ; BLE transport: https://github.com/flipperdevices/flipperzero-firmware/blob/dev/targets/f7/ble_glue/services/serial_service_uuid.inc and https://github.com/flipperdevices/flipperzero-firmware/blob/dev/applications/services/bt/bt_service/bt.c .
