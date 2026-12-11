@@ -18,11 +18,11 @@ small{color:#9bb2cb}.ok{color:#6be0af}.warn{color:#ffc270}
 </style>
 </head>
 <body><main>
-<small>STEP 01 / BLUETOOTH PROOF OF CONCEPT</small>
-<h1>NFC Lab</h1><p>Diagnostica Bluetooth del tuo Flipper Zero. Nessuna scrittura sul dispositivo o sulle tessere.</p>
+<small>STEP 02 / BLE + RPC DIAGNOSTICS · v0.2</small>
+<h1>NFC Lab</h1><p>Diagnostica Bluetooth del tuo Flipper Zero. Solo diagnostica: nessuna modifica persistente o accesso alle tessere.</p>
 <section><h2>Ambiente</h2><dl><dt>Contesto sicuro</dt><dd id="secure"></dd><dt>Web Bluetooth</dt><dd id="support"></dd><dt>Browser</dt><dd id="browser"></dd></dl><p>Su iPhone apri questa pagina in Bluefy. Attiva il Bluetooth del Flipper e scollega eventuali altre app connesse.</p></section>
 <section><h2>Dispositivo</h2><dl><dt>Stato</dt><dd id="status" role="status">Disconnesso</dd><dt>Nome</dt><dd id="name">—</dd><dt>Batteria</dt><dd id="battery">—</dd><dt>Servizio seriale</dt><dd id="serial">—</dd></dl><div class="actions"><button id="connect" class="primary">Cerca e connetti</button><button id="inspect" disabled>Verifica servizi</button><button id="disconnect" disabled>Disconnetti</button></div></section>
-<section><h2>Log diagnostico</h2><div class="actions"><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
+<section><h2>RPC · Step 02</h2><p>Comandi diagnostici: ping, versione protocollo e informazioni dispositivo. Nessuna modifica persistente.</p><dl><dt>Risultato</dt><dd id="rpc-status" role="status">Da testare</dd><dt>Ping</dt><dd id="latency">—</dd><dt>Versione RPC</dt><dd id="rpc-version">—</dd></dl><div class="actions"><button id="ping" class="primary" disabled>Test ping</button><button id="version" disabled>Versione RPC</button><button id="device-info-btn" disabled>Info dispositivo</button></div><pre id="device-info"></pre><small>Le informazioni del dispositivo possono includere identificativi: non condividerli pubblicamente.</small></section><section><h2>Log diagnostico</h2><div class="actions"><button id="copy">Copia log</button><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><p id="copy-status" role="status"></p><textarea id="copy-area" hidden readonly style="width:100%;min-height:150px;font-size:16px" aria-label="Log da copiare"></textarea><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
 </main>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -44,9 +44,10 @@ function controls() {
   $('connect').disabled = busy || connected || !supported || !window.isSecureContext;
   $('inspect').disabled = busy || !connected;
   $('disconnect').disabled = !connected;
+  for(const id of ['ping','version','device-info-btn']) $(id).disabled=busy||!connected;
 }
 function reset() {
-  server = null; $('battery').textContent = '—'; $('serial').textContent = '—';
+  clearRpc(); server = null; $('battery').textContent = '—'; $('serial').textContent = '—';
   state('Disconnesso'); controls();
 }
 function onDisconnect(event) {
@@ -118,6 +119,136 @@ $('export').addEventListener('click', () => {
   a.href = url; a.download = 'nfc-lab-ble-log.txt'; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+const codec = (function rpcCodec(){
+ const concat=(...parts)=>Uint8Array.from(parts.flatMap(p=>Array.from(p)));
+ function varint(n){if(!Number.isSafeInteger(n)||n<0||n>0xffffffff)throw Error('Varint fuori intervallo');const a=[];while(n>=128){a.push(n%128+128);n=Math.floor(n/128)}a.push(n);return Uint8Array.from(a)}
+ function read(a,p){let n=0;for(let i=0;i<5;i++){if(p+i>=a.length)return null;const b=a[p+i];n+=(b&127)*2**(7*i);if(!(b&128)){if(n>0xffffffff)throw Error('Varint non valido');return [n,p+i+1]}}throw Error('Varint troppo lungo')}
+ function field(n,b){return concat(varint(n*8+2),varint(b.length),b)}
+ function frame(id,type,body=new Uint8Array()){const msg=concat(varint(8),varint(id),field(type,body));return concat(varint(msg.length),msg)}
+ function parse(a){let p=0;const fields=new Map();while(p<a.length){const tag=read(a,p);if(!tag)throw Error('Tag incompleto');p=tag[1];const n=Math.floor(tag[0]/8),w=tag[0]%8;if(!n)throw Error('Tag zero');let v;if(w===0){const t=read(a,p);if(!t)throw Error('Valore incompleto');[v,p]=t}else if(w===2){const t=read(a,p);if(!t||t[1]+t[0]>a.length)throw Error('Campo troncato');p=t[1];v=a.slice(p,p+t[0]);p+=t[0]}else if(w===1||w===5){const len=w===1?8:4;if(p+len>a.length)throw Error('Campo troncato');v=a.slice(p,p+len);p+=len}else throw Error('Wire type non supportato: '+w);fields.set(n,v)}return fields}
+ function stream(onFrame){let buf=new Uint8Array();return {push(bytes){buf=concat(buf,bytes);while(buf.length){const h=read(buf,0);if(!h)return;if(h[0]===0||h[0]>65536)throw Error('Dimensione frame non valida');if(buf.length<h[1]+h[0])return;const msg=buf.slice(h[1],h[1]+h[0]);buf=buf.slice(h[1]+h[0]);onFrame(parse(msg))}},clear(){buf=new Uint8Array()}}}
+ return {concat,varint,field,frame,parse,stream};
+})();
+const TO_FLIPPER = '19ed82ae-ed21-4c9d-4145-228e62fe0000';
+const FROM_FLIPPER = '19ed82ae-ed21-4c9d-4145-228e61fe0000';
+const FLOW = '19ed82ae-ed21-4c9d-4145-228e63fe0000';
+let rpc = null, pending = null, nextId = 1;
+const hex = a => Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
+function settle(err, data) {
+  if (!pending) return;
+  const p = pending; pending = null; clearTimeout(p.timer);
+  err ? p.reject(err) : p.resolve(data);
+}
+function clearRpc() {
+  if (rpc) rpc.rx.removeEventListener('characteristicvaluechanged', rpc.listener);
+  rpc = null; settle(new Error('Connessione RPC terminata'));
+}
+async function prepareRpc(active) {
+  if (rpc && rpc.server===active) return rpc;
+  const svc = await active.getPrimaryService(SERIAL);
+  const tx = await svc.getCharacteristic(TO_FLIPPER);
+  const rx = await svc.getCharacteristic(FROM_FLIPPER);
+  const flow = await svc.getCharacteristic(FLOW);
+  if (!(tx.properties.write || tx.properties.writeWithoutResponse)) throw Error('Caratteristica TX non scrivibile');
+  if (!(rx.properties.indicate || rx.properties.notify)) throw Error('Caratteristica RX senza indicazioni/notifiche');
+  const decoder = codec.stream(fields => {
+    const id=fields.get(1)||0, status=fields.get(2)||0;
+    log('RPC RX: id='+id+' status='+status+' has_next='+(fields.get(3)||0));
+    if(!pending || pending.id!==id)return;
+    if(status!==0){settle(Error('Errore RPC status '+status));return;}
+    const body=fields.get(pending.expected);
+    if(!(body instanceof Uint8Array)){settle(Error('Risposta RPC inattesa'));return;}
+    pending.parts.push(codec.parse(body));
+    if(pending.parts.length>256){settle(Error('Troppe risposte RPC'));return;}
+    if(!fields.get(3))settle(null,pending.parts);
+  });
+  const listener = event => {
+    if(rpc?.rx!==rx)return;
+    try {
+      const v=event.target.value;
+      const bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+      log('BLE RX: '+hex(bytes));
+      decoder.push(bytes);
+    } catch(e){settle(e);log('Decoder RPC: '+error(e));if(device?.gatt?.connected)device.gatt.disconnect();reset();}
+  };
+  if(server!==active)throw Error('Connessione cambiata');
+  rpc={server:active,tx,rx,flow,listener};
+  rx.addEventListener('characteristicvaluechanged',listener);
+  try{await rx.startNotifications();if(server!==active)throw Error('Connessione cambiata');}
+  catch(e){clearRpc();throw e;}
+  log('RPC: ricezione BLE abilitata.');
+  return rpc;
+}
+async function sendRpc(type, expected, body) {
+  const active=server;
+  if(!active||!device?.gatt?.connected)throw Error('Flipper disconnesso');
+  const link=await prepareRpc(active);
+  const id=nextId++;
+  const bytes=codec.frame(id,type,body);
+  if(bytes.length>20)throw Error('Frame oltre il limite prudenziale di 20 byte');
+  const credits=await link.flow.readValue();
+  if(credits.byteLength<4)throw Error('Flow control non valido');
+  const available=credits.getUint32(0,false);
+  log('RPC: buffer disponibile dichiarato '+available+' byte');
+  if(available<bytes.length)throw Error('Buffer RPC insufficiente: riprova dopo la riconnessione');
+  if(server!==active)throw Error('Connessione cambiata');
+  log('BLE TX: '+hex(bytes));
+  const reply=new Promise((resolve,reject)=>{
+    pending={id,expected,parts:[],resolve,reject,timer:setTimeout(()=>settle(Error('Timeout RPC (10 s)')),10000)};
+  });
+  const write=async()=>{
+    if(link.tx.properties.write&&typeof link.tx.writeValueWithResponse==='function')await link.tx.writeValueWithResponse(bytes);
+    else if(typeof link.tx.writeValue==='function'&&link.tx.properties.write)await link.tx.writeValue(bytes);
+    else if(link.tx.properties.writeWithoutResponse&&typeof link.tx.writeValueWithoutResponse==='function')await link.tx.writeValueWithoutResponse(bytes);
+    else throw Error('Metodo di scrittura BLE non disponibile');
+  };
+  try {const [,parts]=await Promise.all([write(),reply]);return parts;}
+  catch(e){settle(e);throw e;}
+}
+const decoderText=new TextDecoder();
+function stringValue(v){return v instanceof Uint8Array?decoderText.decode(v):'';}
+async function rpcAction(action){
+  if(busy||!server||!device?.gatt?.connected)return;
+  busy=true;controls();$('rpc-status').textContent='Test in corso…';
+  try{
+    if(action==='ping'){
+      const data=Uint8Array.of(78,70,67),start=performance.now();
+      const parts=await sendRpc(5,6,codec.field(1,data));
+      const echo=parts[0]?.get(1);
+      if(!(echo instanceof Uint8Array)||hex(echo)!==hex(data))throw Error('Echo ping non corrispondente');
+      const ms=Math.round(performance.now()-start);
+      $('latency').textContent=ms+' ms'; $('rpc-status').textContent='Ping riuscito';
+      log('PING OK: echo verificato, '+ms+' ms (include eventuale inizializzazione BLE).');
+    }else if(action==='version'){
+      const parts=await sendRpc(39,40);
+      const m=parts[0];$('rpc-version').textContent=(m.get(1)||0)+'.'+(m.get(2)||0);
+      $('rpc-status').textContent='Versione ricevuta';
+    }else{
+      const parts=await sendRpc(32,33);
+      const lines=parts.map(m=>stringValue(m.get(1))+': '+stringValue(m.get(2)));
+      $('device-info').textContent=lines.join('\n');
+      $('rpc-status').textContent='Informazioni ricevute ('+lines.length+')';
+    }
+  }catch(e){
+    $('rpc-status').textContent=error(e);log('RPC: '+error(e));
+    if(device?.gatt?.connected)device.gatt.disconnect();
+    reset();
+  }finally{busy=false;controls();}
+}
+$('ping').addEventListener('click',()=>rpcAction('ping'));
+$('version').addEventListener('click',()=>rpcAction('version'));
+$('device-info-btn').addEventListener('click',()=>rpcAction('info'));
+$('copy').addEventListener('click',async()=>{
+  const text=$('log').textContent, area=$('copy-area');
+  area.hidden=false;area.value=text;area.focus();area.select();area.setSelectionRange(0,text.length);
+  try{
+    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+    else if(!document.execCommand('copy'))throw Error('Copia non disponibile');
+    $('copy-status').textContent='Log copiato.';
+  }catch(e){$('copy-status').textContent='Seleziona e copia manualmente il testo qui sotto.';}
+});
+
 $('secure').textContent = window.isSecureContext ? 'Sì' : 'No: usa HTTPS';
 $('support').textContent = supported ? 'Disponibile' : 'Non disponibile: usa Bluefy su iOS';
 $('support').className = supported ? 'ok' : 'warn';
