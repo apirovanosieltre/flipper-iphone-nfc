@@ -366,7 +366,7 @@ function resume(force=false){
   if(!force&&!backgroundAt&&now-lastResume<750)return;
   lastResume=now;
   if(backgroundAt){log('Rientro dopo '+Math.round((now-backgroundAt)/1000)+' s in background');backgroundAt=0;}
-  if(server){restoring=true;$('restore-state').textContent='Verifica sessione precedente';needsCheck=true;if(screenRequested){screenStopPending=true;void stopScreen(false);}else void checkConnection(true);}
+  if(server){restoring=true;$('restore-state').textContent='Verifica sessione precedente';needsCheck=true;if(screenRequested){if(screenStopPending)void stopScreen(false);}else void checkConnection(true);}
   else if(wanted&&autoEnabled()){
     restoring=true;
     if(retryBlocked||!reusable())$('restore-state').textContent='Seleziona il Flipper manualmente';
@@ -587,9 +587,9 @@ function updateScreenControls(){
  $('scan-launch').disabled=!ready||!screenLive||screenStopPending;
  $('scan-import').disabled=!ready||!screenLive||screenStopPending;
  $('scan-stop').disabled=!ready||!screenRequested;
- const fresh=screenFrameAt&&Date.now()-screenFrameAt<15000;
+ const fresh=!!screenFrameAt;
  for(const b of $('scan-panel').querySelectorAll('[data-key]'))b.disabled=!ready||!screenLive||screenStopPending||!fresh||screenOrientation>1;
- if(screenLive&&screenFrameAt&&!fresh)$('scan-frame').textContent='Ultimo frame oltre 15 s fa: display forse invariato. Riavvia il controllo se necessario.';
+ if(screenLive&&screenFrameAt&&Date.now()-screenFrameAt>15000)$('scan-frame').textContent='Ultimo frame: '+new Date(screenFrameAt).toLocaleTimeString('it-IT')+' · il display potrebbe essere invariato.';
 }
 function resetScreen(message){
  screenRequested=false;screenLive=false;screenStopPending=false;screenFrameAt=0;screenCount=0;screenOrientation=0;
@@ -615,7 +615,7 @@ function receiveScreen(body){
  const img=ctx.createImageData(128,64);img.data.set(framebufferPixels(data,orientation));ctx.putImageData(img,0,0);
  screenOrientation=orientation;screenFrameAt=Date.now();screenCount++;
  $('scan-frame').textContent='Frame '+screenCount+' · '+new Date(screenFrameAt).toLocaleTimeString('it-IT')+(orientation>1?' · Orientamento verticale non supportato per i comandi':'');
- if(screenCount===1)updateScreenControls();
+ updateScreenControls();
 }
 function screenStatus(s){$('scan-status').textContent=s;}
 async function screenOperation(fn,allowHidden=false){
@@ -651,7 +651,7 @@ async function stopScreen(openFiles=false){
  return ok;
 }
 async function remoteKey(key){
- if(!Number.isInteger(key)||key<0||key>5||!screenLive||screenStopPending||!screenFrameAt||Date.now()-screenFrameAt>=15000||screenOrientation>1)return;
+ if(!Number.isInteger(key)||key<0||key>5||!screenLive||screenStopPending||!screenFrameAt||screenOrientation>1)return;
  await screenOperation(async()=>{
    const body=t=>codec.concat(codec.varint(8),codec.varint(key),codec.varint(16),codec.varint(t));
    // Firmware input contract: press, short, release. Always release after a confirmed press.
