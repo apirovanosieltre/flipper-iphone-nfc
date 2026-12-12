@@ -17,17 +17,19 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6;m
 small{color:#9bb2cb}.ok{color:#6be0af}.warn{color:#ffc270}
 
 [hidden]{display:none!important}.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;padding:8px 0;background:#0b1220;overflow:auto}.tabs button{flex:1;padding:10px 8px;white-space:nowrap;font-size:14px}.tabs [aria-selected=true]{background:#4bd9ff;color:#0b1220}.summary{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #2a4260;background:#142238;border-radius:12px;padding:12px}.summary strong{color:#4bd9ff}.nfc-hero{background:linear-gradient(135deg,#173550,#142238);border-color:#375777}.nfc-hero h2{font-size:24px}.muted{color:#9bb2cb;font-size:14px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles>div{background:#0b1220;border-radius:12px;padding:12px;overflow-wrap:anywhere}.tiles strong{display:block;color:#e8f0fc;margin-top:5px;font-size:17px}.nfc-input,select{width:100%;padding:11px;color:#e8f0fc;background:#0b1220;border:1px solid #375777;border-radius:8px;font:inherit;font-size:16px}label.field{display:block;margin:10px 0 5px;color:#b9c9de}.file-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #2a4260;padding:10px 0}.file-row:last-child{border:0}.file-row div{min-width:0;overflow-wrap:anywhere}.file-row button{flex-shrink:0}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.memory-grid button{padding:9px 3px;font-size:12px;min-height:44px}.memory-grid button[data-state=complete]{border-color:#39b987}.memory-grid button[data-state=partial]{border-color:#ffc270}.memory-grid button[data-state=empty]{opacity:.65}.memory-grid button[aria-pressed=true]{background:#4bd9ff;color:#0b1220}.block{margin:8px 0;padding:10px;border:1px solid #2a4260;background:#0b1220;border-radius:8px;overflow-wrap:anywhere}.block code{display:block;white-space:pre-wrap;font-size:13px;margin:5px 0}.danger{color:#ffb5a8}details{margin-top:12px}summary{cursor:pointer;color:#4bd9ff;padding:8px 0}ol{padding-left:22px;line-height:1.55}.nfc-status{white-space:pre-wrap;color:#b9c9de}input[type=checkbox]{accent-color:#4bd9ff}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4bd9ff;outline-offset:2px}
+
+.live-screen{display:block;width:100%;max-width:512px;aspect-ratio:2;margin:16px auto;background:#ff9238;border:8px solid #0b1220;border-radius:12px;image-rendering:pixelated}.remote-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:340px;margin:12px auto}.remote-pad button{min-height:52px;font-size:16px}.remote-pad .pad-ok{background:#4bd9ff;color:#0b1220}.remote-guide{border-left:3px solid #4bd9ff;padding-left:12px}.remote-pad button:disabled{opacity:.35}
 </style>
 </head>
 <body><main>
-<small>STEP 02 / BLE + RPC NFC WORKSPACE · v0.6</small>
+<small>STEP 02 / BLE + RPC NFC WORKSPACE · v0.7</small>
 <h1>NFC Lab</h1><p>Il tuo laboratorio NFC personale. Leggi, esplora e organizza le tue tessere e i backup autorizzati.</p>
 
 <div class="summary"><div><small>Flipper Zero</small><br><strong id="global-state">Disconnesso</strong></div><button id="go-connect">Connessione</button></div>
 <nav class="tabs" aria-label="Sezioni" role="tablist"><button role="tab" id="tab-nfc" aria-controls="panel-nfc" aria-selected="true">NFC</button><button role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false">Archivio</button><button role="tab" id="tab-device" aria-controls="panel-device" aria-selected="false">Dispositivo</button></nav>
 <div id="panel-nfc" role="tabpanel" aria-labelledby="tab-nfc">
-<section class="nfc-hero"><small>01 / ACQUISIZIONE</small><h2>Esplora una tessera NFC</h2><p>Acquisisci una tessera di tua proprietà con il Flipper oppure apri un backup esistente.</p><ol><li>Sul Flipper: NFC → Read, avvicina la tessera e salva il risultato.</li><li>Connetti il Flipper da questa app.</li><li>Premi «File dal Flipper» e seleziona il backup appena salvato.</li></ol><div class="actions"><button id="nfc-browse" class="primary" disabled>File dal Flipper</button><button id="nfc-import">Importa file .nfc</button></div><input id="nfc-file" type="file" accept=".nfc,text/plain" hidden><p class="muted">Scansione dal Flipper, trasferimento BLE in sola lettura. Non è ancora una scansione RF comandata dall'iPhone.</p><p id="nfc-status" class="nfc-status" role="status">Pronto per importare un file.</p></section>
-<section id="remote-panel" hidden><h2>File sul Flipper</h2><p id="remote-path" class="muted"></p><div class="actions"><button id="remote-up">Indietro</button><button id="remote-refresh">Aggiorna</button></div><div id="remote-list"></div></section>
+<section class="nfc-hero"><small>01 / ACQUISIZIONE</small><h2>Esplora una tessera NFC</h2><p>Acquisisci una tessera di tua proprietà con il Flipper oppure apri un backup esistente.</p><ol><li>Sul Flipper: NFC → Read, avvicina la tessera e salva il risultato.</li><li>Connetti il Flipper da questa app.</li><li>Premi «File dal Flipper» e seleziona il backup appena salvato.</li></ol><div class="actions"><button id="scan-start" class="primary" disabled>Avvia lettura guidata</button><button id="nfc-browse" disabled>File dal Flipper</button><button id="nfc-import">Importa file .nfc</button></div><input id="nfc-file" type="file" accept=".nfc,text/plain" hidden><p class="muted">Lettura guidata con display e comandi remoti del Flipper. Avvicina fisicamente la tua tessera al Flipper, non all'iPhone. Il trasferimento dei backup è in sola lettura.</p><p id="nfc-status" class="nfc-status" role="status">Pronto per importare un file.</p></section>
+<section id="scan-panel" hidden><small>LETTURA GUIDATA / LIVE</small><h2>Schermo del Flipper</h2><p id="scan-status" role="status" class="nfc-status">Non avviato</p><canvas id="scan-screen" class="live-screen" width="128" height="64" aria-label="Display remoto del Flipper"></canvas><p class="muted" id="scan-frame">In attesa di un fotogramma reale.</p><div class="remote-pad" aria-label="Pulsanti del Flipper"><span></span><button data-key="0" aria-label="Su">↑</button><span></span><button data-key="3" aria-label="Sinistra">←</button><button data-key="4" class="pad-ok">OK</button><button data-key="2" aria-label="Destra">→</button><span></span><button data-key="1" aria-label="Giù">↓</button><button data-key="5">Indietro</button></div><div class="remote-guide"><strong>Come acquisire la tessera</strong><ol><li>Seleziona Read nel menu NFC sul display remoto e premi OK.</li><li>Avvicina la tua tessera di prova al Flipper.</li><li>Quando la lettura è conclusa, usa Save sul display e conferma il nome proposto o scegline uno.</li><li>Premi «Ho salvato · apri file» qui sotto.</li></ol></div><div class="actions"><button id="scan-launch">Apri app NFC</button><button id="scan-import" class="primary">Ho salvato · apri file</button><button id="scan-stop">Chiudi controllo remoto</button></div><p class="muted">I pulsanti agiscono sul dispositivo reale; segui il display prima di confermare. Nessuna sequenza cieca, scrittura sulla tessera o sblocco automatico. Il salvataggio crea un backup sul Flipper.</p></section><section id="remote-panel" hidden><h2>File sul Flipper</h2><p id="remote-path" class="muted"></p><div class="actions"><button id="remote-up">Indietro</button><button id="remote-refresh">Aggiorna</button></div><div id="remote-list"></div></section>
 <section id="nfc-detail" hidden><small>02 / ANALISI</small><h2 id="tag-title">Tessera</h2><div class="tiles" id="tag-meta"></div><p id="tag-summary" class="muted"></p><div class="actions"><button id="tag-save" class="primary">Salva in archivio</button><button id="tag-copy">Copia riepilogo</button></div><details><summary>Informazioni tecniche</summary><dl id="tag-fields"></dl></details></section>
 <section id="nfc-memory" hidden><small>03 / MEMORIA</small><h2>Esplora i dati</h2><p id="memory-caption" class="muted"></p><p class="muted">Verde: dati presenti · Giallo: parziali · Grigio: non disponibili. Non indica lo stato di sicurezza della tessera.</p><div id="memory-grid" class="memory-grid"></div><h3 id="memory-title"></h3><div id="memory-blocks"></div><p class="muted">Visualizzazione del backup in sola lettura. I blocchi di controllo e i dati di autenticazione non vengono mostrati.</p></section>
 <section><h2>Come funziona</h2><details><summary>Quali tessere posso analizzare?</summary><p>MIFARE Classic 1K/4K/Mini, Ultralight e NTAG, oltre alle informazioni generiche degli altri backup Flipper. La lettura fisica dipende dal firmware e dalla tessera.</p></details><details><summary>Posso scrivere sulla tessera?</summary><p>Questa versione non modifica tessere né file sul Flipper. L'analisi non verifica l'autenticità del supporto e non recupera chiavi mancanti.</p></details></section></div>
@@ -83,7 +85,7 @@ function controls() {
   for(const id of ['ping','version','device-info-btn']) $(id).disabled=busy||!connected||document.hidden;
 }
 function reset() {
-  clearRpc(); server = null; needsInspect=false; $('battery').textContent = '—'; $('serial').textContent = '—';
+  clearRpc(); server = null; resetScreen('Connessione persa: riapri la lettura guidata dopo la riconnessione.'); needsInspect=false; $('battery').textContent = '—'; $('serial').textContent = '—';
   lastVerified=0; needsCheck=false; setHealth('Non connesso','warn'); $('last-response').textContent='—';
   $('latency').textContent='—'; $('rpc-version').textContent='—'; $('device-info').textContent='';
   state('Disconnesso'); controls(); scheduleRetry();
@@ -234,6 +236,7 @@ async function prepareRpc(active) {
   if (!(rx.properties.indicate || rx.properties.notify)) throw Error('Caratteristica RX senza indicazioni/notifiche');
   const decoder = codec.stream(fields => {
     const id=fields.get(1)||0, status=fields.get(2)||0;
+    if(fields.has(22)){receiveScreen(fields.get(22));return;}
     log('RPC RX: id='+id+' status='+status+' has_next='+(fields.get(3)||0));
     if(!pending || pending.id!==id)return;
     if(status!==0){settle(Error('Errore RPC status '+status));return;}
@@ -248,7 +251,7 @@ async function prepareRpc(active) {
     try {
       const v=event.target.value;
       const bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
-      if(!pending||![8,10].includes(pending.expected))log('BLE RX: '+hex(bytes));
+      if(!screenRequested&&(!pending||![8,10].includes(pending.expected)))log('BLE RX: '+hex(bytes));
       decoder.push(bytes);
     } catch(e){settle(e);log('Decoder RPC: '+error(e));if(device?.gatt?.connected)device.gatt.disconnect();reset();}
   };
@@ -363,7 +366,7 @@ function resume(force=false){
   if(!force&&!backgroundAt&&now-lastResume<750)return;
   lastResume=now;
   if(backgroundAt){log('Rientro dopo '+Math.round((now-backgroundAt)/1000)+' s in background');backgroundAt=0;}
-  if(server){restoring=true;$('restore-state').textContent='Verifica sessione precedente';needsCheck=true;void checkConnection(true);}
+  if(server){restoring=true;$('restore-state').textContent='Verifica sessione precedente';needsCheck=true;if(screenRequested){screenStopPending=true;void stopScreen(false);}else void checkConnection(true);}
   else if(wanted&&autoEnabled()){
     restoring=true;
     if(retryBlocked||!reusable())$('restore-state').textContent='Seleziona il Flipper manualmente';
@@ -377,14 +380,14 @@ function tick(){
   controls();
   if(leaving||busy||connectInFlight)return;
   if(server&&!device?.gatt?.connected){log('Monitor: connessione GATT persa.');reset();}
-  if(server){if(!document.hidden)void checkConnection();return;}
+  if(server){if(screenRequested&&(document.hidden||screenStopPending)){void stopScreen(false);return;}if(!document.hidden&&!screenRequested)void checkConnection();return;}
   if(wanted&&autoEnabled()&&!retryBlocked&&reusable()&&(!document.hidden||bgEnabled())){
     if(!retryAt)scheduleRetry();
     if(retryAt&&Date.now()>=retryAt)void connectDevice(true,true);
   }
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){backgroundAt=Date.now();if(server){needsCheck=true;setHealth('In sospeso','warn');$('restore-state').textContent='Connessione preservata se consentito';}void syncWake();controls();return;}
+  if(document.hidden){if(screenRequested){screenStopPending=true;void stopScreen(false);}backgroundAt=Date.now();if(server){needsCheck=true;setHealth('In sospeso','warn');$('restore-state').textContent='Connessione preservata se consentito';}void syncWake();controls();return;}
   resume();
 });
 window.addEventListener('focus',()=>resume());
@@ -446,16 +449,17 @@ let currentTag=null, archive=[], remoteDir='/ext/nfc', remoteEntries=[], selecte
 const encoder=new TextEncoder();
 function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
 function clear(id){$(id).replaceChildren();}
-function switchTab(name){for(const key of ['nfc','archive','device']){$('panel-'+key).hidden=key!==name;$('tab-'+key).setAttribute('aria-selected',String(key===name));}if(name==='archive')renderArchive();}
+function switchTab(name){for(const key of ['nfc','archive','device']){$('panel-'+key).hidden=key!==name;$('tab-'+key).setAttribute('aria-selected',String(key===name));}if(name==='archive')renderArchive();if(name!=='nfc'&&screenRequested){screenStopPending=true;void stopScreen(false);}}
 for(const key of ['nfc','archive','device'])$('tab-'+key).addEventListener('click',()=>switchTab(key));
 $('go-connect').addEventListener('click',()=>switchTab('device'));
 function nfcControls(){
   const connected=!!(server&&device?.gatt?.connected);
   $('global-state').textContent=connected?(lastVerified&&!needsCheck?'Connesso · RPC verificato':'BLE connesso · verifica RPC'):'Disconnesso';
-  $('nfc-browse').disabled=busy||!connected||document.hidden;
-  $('remote-refresh').disabled=busy||!connected;
-  $('remote-up').disabled=busy||!connected||remoteDir==='/ext/nfc';
-  for(const node of $('remote-list').querySelectorAll('button'))node.disabled=busy||!connected;
+  $('nfc-browse').disabled=busy||!connected||document.hidden||screenRequested;
+  updateScreenControls();
+  $('remote-refresh').disabled=busy||!connected||screenRequested;
+  $('remote-up').disabled=busy||!connected||screenRequested||remoteDir==='/ext/nfc';
+  for(const node of $('remote-list').querySelectorAll('button'))node.disabled=busy||!connected||screenRequested;
 }
 function nfcStatus(message){$('nfc-status').textContent=message;}
 function byteTokens(raw){return raw.trim().split(/\s+/).filter(Boolean).map(x=>/^[0-9a-f]{2}$/i.test(x)?x.toUpperCase():x==='??'?'??':null);}
@@ -552,7 +556,7 @@ function renderRemote(){clear('remote-list');$('remote-path').textContent=remote
   if(!remoteEntries.length)$('remote-list').append(el('p','Nessun file .nfc in questa cartella. Salva una tessera sul Flipper e aggiorna.','muted'));nfcControls();
 }
 async function nfcOperation(fn){
-  if(busy||!server||!device?.gatt?.connected||document.hidden)return;
+  if(busy||!server||!device?.gatt?.connected||document.hidden||screenRequested)return;
   busy=true;controls();nfcControls();try{await fn();if(server&&device?.gatt?.connected)verified();}
   catch(e){nfcStatus(error(e));log('NFC storage: '+error(e));if(!/^Errore RPC status /.test(e.message)&&!e.nfcLocal){try{if(device?.gatt?.connected)device.gatt.disconnect();}catch(_){}reset();}}
   finally{busy=false;controls();nfcControls();}
@@ -575,6 +579,92 @@ async function readRemote(path,item){
 $('nfc-browse').addEventListener('click',()=>browseRemote('/ext/nfc'));
 $('remote-refresh').addEventListener('click',()=>browseRemote(remoteDir));
 $('remote-up').addEventListener('click',()=>{if(remoteDir!=='/ext/nfc')browseRemote(remoteDir.slice(0,remoteDir.lastIndexOf('/')));});
+
+let screenRequested=false,screenLive=false,screenStopPending=false,screenFrameAt=0,screenCount=0,screenOrientation=0;
+function updateScreenControls(){
+ const ready=!!(server&&device?.gatt?.connected)&&!busy&&!document.hidden;
+ $('scan-start').disabled=!ready||screenRequested;
+ $('scan-launch').disabled=!ready||!screenLive||screenStopPending;
+ $('scan-import').disabled=!ready||!screenLive||screenStopPending;
+ $('scan-stop').disabled=!ready||!screenRequested;
+ const fresh=screenFrameAt&&Date.now()-screenFrameAt<15000;
+ for(const b of $('scan-panel').querySelectorAll('[data-key]'))b.disabled=!ready||!screenLive||screenStopPending||!fresh||screenOrientation>1;
+ if(screenLive&&screenFrameAt&&!fresh)$('scan-frame').textContent='Ultimo frame oltre 15 s fa: display forse invariato. Riavvia il controllo se necessario.';
+}
+function resetScreen(message){
+ screenRequested=false;screenLive=false;screenStopPending=false;screenFrameAt=0;screenCount=0;screenOrientation=0;
+ $('scan-status').textContent=message;
+ $('scan-frame').textContent='Nessun fotogramma attivo.';
+ const ctx=$('scan-screen').getContext('2d');if(ctx)ctx.clearRect(0,0,128,64);
+}
+function framebufferPixels(data,orientation=0){
+ if(!(data instanceof Uint8Array)||data.length!==1024)throw Error('Frame non valido');
+ const pixels=new Uint8ClampedArray(128*64*4);
+ for(let y=0;y<64;y++)for(let x=0;x<128;x++){
+  const bit=(data[x+(y>>3)*128]>>(y&7))&1;
+  const px=orientation===1?127-x:x,py=orientation===1?63-y:y,idx=(py*128+px)*4;
+  pixels[idx]=bit?27:255;pixels[idx+1]=bit?20:147;pixels[idx+2]=bit?12:56;pixels[idx+3]=255;
+ }
+ return pixels;
+}
+function receiveScreen(body){
+ if(!screenRequested||document.hidden||screenStopPending||!(body instanceof Uint8Array))return;
+ const frame=codec.parse(body),data=frame.get(1),orientation=frame.get(2)||0;
+ if(!(data instanceof Uint8Array)||data.length!==1024)return;
+ const ctx=$('scan-screen').getContext('2d');if(!ctx)return;
+ const img=ctx.createImageData(128,64);img.data.set(framebufferPixels(data,orientation));ctx.putImageData(img,0,0);
+ screenOrientation=orientation;screenFrameAt=Date.now();screenCount++;
+ $('scan-frame').textContent='Frame '+screenCount+' · '+new Date(screenFrameAt).toLocaleTimeString('it-IT')+(orientation>1?' · Orientamento verticale non supportato per i comandi':'');
+ if(screenCount===1)updateScreenControls();
+}
+function screenStatus(s){$('scan-status').textContent=s;}
+async function screenOperation(fn,allowHidden=false){
+ if(busy||!server||!device?.gatt?.connected||(!allowHidden&&document.hidden))return false;
+ busy=true;controls();
+ try{await fn();if(server&&device?.gatt?.connected)verified();return true;}
+ catch(e){screenStatus(error(e));log('Controllo NFC: '+error(e));if(!/^Errore RPC status /.test(e.message)){try{if(device?.gatt?.connected)device.gatt.disconnect();}catch(_){}reset();screenStatus(error(e));}return false;}
+ finally{busy=false;controls();}
+}
+async function launchNfc(){
+ await sendRpc(16,4,codec.field(1,encoder.encode('NFC')));
+}
+async function startScreen(){
+ if(screenRequested||busy||document.hidden||!server)return;
+ $('scan-panel').hidden=false;resetScreen('Avvio display remoto…');
+ screenRequested=true;controls();
+ const ok=await screenOperation(async()=>{
+   try{await sendRpc(20,4);}catch(e){if(!/^Errore RPC status 19$/.test(e.message))throw e;}
+   screenLive=true;
+   if(document.hidden||screenStopPending){screenStopPending=true;return;}
+   screenStatus('Display attivo. Apertura NFC…');
+   try{await launchNfc();screenStatus('NFC aperto: scegli Read sul display.');}
+   catch(e){if(!/^Errore RPC status /.test(e.message))throw e;screenStatus('NFC non aperto automaticamente ('+e.message+'). Usa il display per raggiungere il menu NFC oppure chiudi l’app già aperta.');}
+ });
+ if(!ok){resetScreen($('scan-status').textContent);controls();}
+ if(screenStopPending)void stopScreen(false);
+}
+async function stopScreen(openFiles=false){
+ if(!screenRequested||busy)return false;
+ const ok=await screenOperation(async()=>{await sendRpc(21,4);resetScreen('Controllo remoto terminato.');},true);
+ if(!ok&&screenRequested){try{if(device?.gatt?.connected)device.gatt.disconnect();}catch(_){}reset();}
+ if(openFiles&&ok&&!document.hidden){$('scan-panel').hidden=true;await browseRemote('/ext/nfc');}
+ return ok;
+}
+async function remoteKey(key){
+ if(!Number.isInteger(key)||key<0||key>5||!screenLive||screenStopPending||!screenFrameAt||Date.now()-screenFrameAt>=15000||screenOrientation>1)return;
+ await screenOperation(async()=>{
+   const body=t=>codec.concat(codec.varint(8),codec.varint(key),codec.varint(16),codec.varint(t));
+   // Firmware input contract: press, short, release. Always release after a confirmed press.
+   await sendRpc(23,4,body(0));
+   try{await sendRpc(23,4,body(2));}finally{await sendRpc(23,4,body(1));}
+ });
+}
+$('scan-start').addEventListener('click',()=>void startScreen());
+$('scan-launch').addEventListener('click',()=>void screenOperation(async()=>{await launchNfc();screenStatus('NFC aperto: scegli Read sul display.');}));
+$('scan-stop').addEventListener('click',()=>void stopScreen(false));
+$('scan-import').addEventListener('click',()=>void stopScreen(true));
+for(const b of $('scan-panel').querySelectorAll('[data-key]'))b.addEventListener('click',()=>void remoteKey(Number(b.dataset.key)));
+
 loadArchive();renderArchive();nfcControls();
 
 setInterval(tick,2000);
