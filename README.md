@@ -80,3 +80,23 @@ From NFC, select Avvia lettura guidata. The app starts the official GUI screen s
 Screen frames are excluded from normal raw BLE diagnostic logs while streaming; only horizontal and horizontal-flipped display input is supported. A frame may remain unchanged while the device is idle. No screen streaming or remote input is automatically resumed after disconnection. Leaving the NFC tab or backgrounding requests a best-effort stream stop; BLE reconnection is preserved. The browser may suspend before stream stop completes, so the next foreground recovery finishes it if necessary.
 
 Mock checks passed: JS initialization, pixel layout and horizontal flip, fragmented framebuffer, NFC app launch, remote input command sequence, background stream stop and reset. Actual Bluefy display stream, firmware app launch, tag reading and Cloudflare deploy still need physical testing. Based on https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/gui.proto and https://github.com/flipperdevices/flipperzero-firmware/blob/dev/applications/services/rpc/rpc_gui.c .
+
+## v0.8-dev — Dashboard, NFC Smart Import and resilience
+
+Development is isolated on branch dev. The main branch remains v0.7 for hardware testing.
+
+- Dashboard: bottom navigation, live connection metrics, archive counters, recent session acquisitions, and an explicitly synthetic demo that does not save/export data.
+- NFC: snapshot the root /ext/nfc before guided acquisition; after the user confirms Save, automatically open a single newly named root NFC file. Multiple files, overwrites, nested folders, missing snapshot or changed session require manual selection. No automatic RF scan or blind inputs.
+- BLE: central serialized RPC queue, session-epoch checks, storage response progress, inactivity deadline 15 s with a 120 s total deadline for list/read. Verify received file size against listing; this is not yet a cryptographic checksum. Keep stale display timestamp visible and warn after 15 s.
+- Analysis: search Classic data blocks by hex/ASCII (no manufacturer block or sector trailers), comparison chart, normalized exact-backup duplicates, basic Type 2 NDEF Text/URI decoding for complete records, report without UID/raw data, explicit original backup export. URI values are not automatically opened.
+- Local archive: IndexedDB preferred; first use copies legacy LocalStorage archive without deleting it. LocalStorage fallback only if IndexedDB cannot be opened; if reading/writing an opened database fails, prevent silent overwrite. Limit remains 30 backups. The archive is not encrypted. Separate preview origins have separate browser storage.
+- Offline: experimental explicit opt-in Service Worker, network-first application shell only, no personal data cached. Enable only on a separate dev preview origin. Requires browser support and HTTPS. No guarantee of BLE/background behavior offline.
+- Automated Node regression: node tests/regression.mjs. GitHub Actions workflow runs on pushes and pull requests. Mock checks include parser geometry, duplicate detection, smart import, NDEF, search, comparison, path constraints, fragmented protobuf and LocalStorage fallback. Real IndexedDB migration, service-worker lifecycle, BLE progress, RPC serialization under contention and Cloudflare preview still need verification.
+
+### Remaining work in points 1–3
+
+Archive encryption with backup/recovery UX and migration tests; stronger file integrity (checksum verified against device); access-condition summary for owned test tags without exposing keys; additional NDEF formats and record encodings; automatic detection of overwritten or nested backups with safe selection; persisted acquisition history, expanded integration tests and mobile accessibility/visual QA. Keep current hardware test workflow independent.
+
+### Future expansion (point 4 — reserved, not implemented)
+
+Flipper Remote independent of NFC, microSD File Manager, Device Monitor, Backup Manager, read-only catalog of personal Sub-GHz/IR files and personal IR remote organization. Evaluate each after NFC and BLE stability. Possible umbrella name: Flipper Studio. Do not mix these modules into the current development tranche.

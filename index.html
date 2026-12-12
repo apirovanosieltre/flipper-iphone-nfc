@@ -19,24 +19,28 @@ small{color:#9bb2cb}.ok{color:#6be0af}.warn{color:#ffc270}
 [hidden]{display:none!important}.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:5;padding:8px 0;background:#0b1220;overflow:auto}.tabs button{flex:1;padding:10px 8px;white-space:nowrap;font-size:14px}.tabs [aria-selected=true]{background:#4bd9ff;color:#0b1220}.summary{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #2a4260;background:#142238;border-radius:12px;padding:12px}.summary strong{color:#4bd9ff}.nfc-hero{background:linear-gradient(135deg,#173550,#142238);border-color:#375777}.nfc-hero h2{font-size:24px}.muted{color:#9bb2cb;font-size:14px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles>div{background:#0b1220;border-radius:12px;padding:12px;overflow-wrap:anywhere}.tiles strong{display:block;color:#e8f0fc;margin-top:5px;font-size:17px}.nfc-input,select{width:100%;padding:11px;color:#e8f0fc;background:#0b1220;border:1px solid #375777;border-radius:8px;font:inherit;font-size:16px}label.field{display:block;margin:10px 0 5px;color:#b9c9de}.file-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #2a4260;padding:10px 0}.file-row:last-child{border:0}.file-row div{min-width:0;overflow-wrap:anywhere}.file-row button{flex-shrink:0}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}.memory-grid button{padding:9px 3px;font-size:12px;min-height:44px}.memory-grid button[data-state=complete]{border-color:#39b987}.memory-grid button[data-state=partial]{border-color:#ffc270}.memory-grid button[data-state=empty]{opacity:.65}.memory-grid button[aria-pressed=true]{background:#4bd9ff;color:#0b1220}.block{margin:8px 0;padding:10px;border:1px solid #2a4260;background:#0b1220;border-radius:8px;overflow-wrap:anywhere}.block code{display:block;white-space:pre-wrap;font-size:13px;margin:5px 0}.danger{color:#ffb5a8}details{margin-top:12px}summary{cursor:pointer;color:#4bd9ff;padding:8px 0}ol{padding-left:22px;line-height:1.55}.nfc-status{white-space:pre-wrap;color:#b9c9de}input[type=checkbox]{accent-color:#4bd9ff}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4bd9ff;outline-offset:2px}
 
 .live-screen{display:block;width:100%;max-width:512px;aspect-ratio:2;margin:16px auto;background:#ff9238;border:8px solid #0b1220;border-radius:12px;image-rendering:pixelated}.remote-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:340px;margin:12px auto}.remote-pad button{min-height:52px;font-size:16px}.remote-pad .pad-ok{background:#4bd9ff;color:#0b1220}.remote-guide{border-left:3px solid #4bd9ff;padding-left:12px}.remote-pad button:disabled{opacity:.35}
+
+main{padding-bottom:110px}.tabs{position:fixed;top:auto;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);padding:10px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid #2a4260;box-shadow:0 -8px 24px #0005}.tabs button{white-space:normal;min-height:48px}.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dash-grid button{text-align:left;min-height:82px;background:#142238}.dash-grid small{display:block;font-weight:400;margin-top:5px}.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric-grid div{background:#0b1220;padding:10px;border-radius:10px}.metric-grid strong{display:block;margin-top:4px;overflow-wrap:anywhere}.progress{width:100%;height:12px;accent-color:#4bd9ff}.compare-meter{height:12px;display:flex;overflow:hidden;border-radius:8px;background:#64748b;margin:8px 0}.compare-meter span{display:block;height:100%}.demo-label{color:#ffc270;font-weight:600}.report-text{width:100%;min-height:160px}.record{border-bottom:1px solid #2a4260;padding:10px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body><main>
-<small>STEP 02 / BLE + RPC NFC WORKSPACE · v0.7</small>
+<small>STEP 02 / BLE + RPC NFC WORKSPACE · v0.8-dev</small>
 <h1>NFC Lab</h1><p>Il tuo laboratorio NFC personale. Leggi, esplora e organizza le tue tessere e i backup autorizzati.</p>
 
 <div class="summary"><div><small>Flipper Zero</small><br><strong id="global-state">Disconnesso</strong></div><button id="go-connect">Connessione</button></div>
-<nav class="tabs" aria-label="Sezioni" role="tablist"><button role="tab" id="tab-nfc" aria-controls="panel-nfc" aria-selected="true">NFC</button><button role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false">Archivio</button><button role="tab" id="tab-device" aria-controls="panel-device" aria-selected="false">Dispositivo</button></nav>
-<div id="panel-nfc" role="tabpanel" aria-labelledby="tab-nfc">
-<section class="nfc-hero"><small>01 / ACQUISIZIONE</small><h2>Esplora una tessera NFC</h2><p>Acquisisci una tessera di tua proprietà con il Flipper oppure apri un backup esistente.</p><ol><li>Sul Flipper: NFC → Read, avvicina la tessera e salva il risultato.</li><li>Connetti il Flipper da questa app.</li><li>Premi «File dal Flipper» e seleziona il backup appena salvato.</li></ol><div class="actions"><button id="scan-start" class="primary" disabled>Avvia lettura guidata</button><button id="nfc-browse" disabled>File dal Flipper</button><button id="nfc-import">Importa file .nfc</button></div><input id="nfc-file" type="file" accept=".nfc,text/plain" hidden><p class="muted">Lettura guidata con display e comandi remoti del Flipper. Avvicina fisicamente la tua tessera al Flipper, non all'iPhone. Il trasferimento dei backup è in sola lettura.</p><p id="nfc-status" class="nfc-status" role="status">Pronto per importare un file.</p></section>
+<nav class="tabs" aria-label="Sezioni" role="tablist"><button role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true">Home</button><button role="tab" id="tab-nfc" aria-controls="panel-nfc" aria-selected="false">NFC</button><button role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false">Archivio</button><button role="tab" id="tab-device" aria-controls="panel-device" aria-selected="false">Dispositivo</button></nav>
+
+<div id="panel-home" role="tabpanel" aria-labelledby="tab-home"><section><small>STATO DISPOSITIVO</small><h2 id="home-name">Flipper Zero</h2><div class="metric-grid"><div><small>Batteria</small><strong id="home-battery">—</strong></div><div><small>Ping</small><strong id="home-ping">—</strong></div><div><small>RPC</small><strong id="home-rpc">—</strong></div></div></section><section class="nfc-hero"><small>NFC / LABORATORIO</small><h2>Acquisisci una tessera</h2><p>Controlla il Flipper, salva un backup di prova e analizzalo sul telefono.</p><button id="home-scan" class="primary">Avvia lettura guidata</button><p class="muted" id="home-hint"></p></section><div class="dash-grid"><button id="home-archive">Archivio NFC<small>Backup e confronto</small></button><button id="home-files">File dal Flipper<small>Importazione BLE</small></button><button id="home-import">Importa file<small>Apri un backup locale</small></button><button id="home-demo">Modalità demo<small>Prova con dati sintetici</small></button><button id="home-device">Dispositivo<small>Connessione e diagnostica</small></button><button id="home-history">Storico<small>Acquisizioni di questa sessione</small></button></div><section><h2>Statistiche locali</h2><div class="metric-grid"><div><small>Backup</small><strong id="home-count">0</strong></div><div><small>Tipi</small><strong id="home-types">0</strong></div><div><small>Acquisizioni</small><strong id="home-events">0</strong></div></div><div id="history-list"></div></section></div>
+<div id="panel-nfc" role="tabpanel" aria-labelledby="tab-nfc" hidden>
+<section class="nfc-hero"><small>01 / ACQUISIZIONE</small><h2>Esplora una tessera NFC</h2><p>Acquisisci una tessera di tua proprietà con il Flipper oppure apri un backup esistente.</p><ol><li>Sul Flipper: NFC → Read, avvicina la tessera e salva il risultato.</li><li>Connetti il Flipper da questa app.</li><li>Premi «File dal Flipper» e seleziona il backup appena salvato.</li></ol><div class="actions"><button id="scan-start" class="primary" disabled>Avvia lettura guidata</button><button id="nfc-browse" disabled>File dal Flipper</button><button id="nfc-import">Importa file .nfc</button></div><input id="nfc-file" type="file" accept=".nfc,text/plain" hidden><p class="muted">Lettura guidata con display e comandi remoti del Flipper. Avvicina fisicamente la tua tessera al Flipper, non all'iPhone. Il trasferimento dei backup è in sola lettura.</p><p id="nfc-status" class="nfc-status" role="status">Pronto per importare un file.</p><div id="transfer-panel" hidden><label for="transfer-progress" id="transfer-label">Trasferimento</label><progress class="progress" id="transfer-progress" max="100"></progress></div></section>
 <section id="scan-panel" hidden><small>LETTURA GUIDATA / LIVE</small><h2>Schermo del Flipper</h2><p id="scan-status" role="status" class="nfc-status">Non avviato</p><canvas id="scan-screen" class="live-screen" width="128" height="64" aria-label="Display remoto del Flipper"></canvas><p class="muted" id="scan-frame">In attesa di un fotogramma reale.</p><div class="remote-pad" aria-label="Pulsanti del Flipper"><span></span><button data-key="0" aria-label="Su">↑</button><span></span><button data-key="3" aria-label="Sinistra">←</button><button data-key="4" class="pad-ok">OK</button><button data-key="2" aria-label="Destra">→</button><span></span><button data-key="1" aria-label="Giù">↓</button><button data-key="5">Indietro</button></div><div class="remote-guide"><strong>Come acquisire la tessera</strong><ol><li>Seleziona Read nel menu NFC sul display remoto e premi OK.</li><li>Avvicina la tua tessera di prova al Flipper.</li><li>Quando la lettura è conclusa, usa Save sul display e conferma il nome proposto o scegline uno.</li><li>Premi «Ho salvato · apri file» qui sotto.</li></ol></div><div class="actions"><button id="scan-launch">Apri app NFC</button><button id="scan-import" class="primary">Ho salvato · apri file</button><button id="scan-stop">Chiudi controllo remoto</button></div><p class="muted">I pulsanti agiscono sul dispositivo reale; segui il display prima di confermare. Nessuna sequenza cieca, scrittura sulla tessera o sblocco automatico. Il salvataggio crea un backup sul Flipper.</p></section><section id="remote-panel" hidden><h2>File sul Flipper</h2><p id="remote-path" class="muted"></p><div class="actions"><button id="remote-up">Indietro</button><button id="remote-refresh">Aggiorna</button></div><div id="remote-list"></div></section>
-<section id="nfc-detail" hidden><small>02 / ANALISI</small><h2 id="tag-title">Tessera</h2><div class="tiles" id="tag-meta"></div><p id="tag-summary" class="muted"></p><div class="actions"><button id="tag-save" class="primary">Salva in archivio</button><button id="tag-copy">Copia riepilogo</button></div><details><summary>Informazioni tecniche</summary><dl id="tag-fields"></dl></details></section>
-<section id="nfc-memory" hidden><small>03 / MEMORIA</small><h2>Esplora i dati</h2><p id="memory-caption" class="muted"></p><p class="muted">Verde: dati presenti · Giallo: parziali · Grigio: non disponibili. Non indica lo stato di sicurezza della tessera.</p><div id="memory-grid" class="memory-grid"></div><h3 id="memory-title"></h3><div id="memory-blocks"></div><p class="muted">Visualizzazione del backup in sola lettura. I blocchi di controllo e i dati di autenticazione non vengono mostrati.</p></section>
+<section id="nfc-detail" hidden><small>02 / ANALISI</small><h2 id="tag-title">Tessera</h2><p id="tag-demo" class="demo-label" hidden>DEMO · dati sintetici, nessuna tessera reale</p><p id="tag-duplicate" class="muted"></p><div class="tiles" id="tag-meta"></div><p id="tag-summary" class="muted"></p><div class="actions"><button id="tag-save" class="primary">Salva in archivio</button><button id="tag-copy">Copia riepilogo</button><button id="tag-export">Esporta backup</button><button id="tag-report">Report</button></div><textarea id="report-text" class="nfc-input report-text" readonly hidden aria-label="Report NFC"></textarea><details id="ndef-panel" hidden><summary>Record NDEF</summary><div id="ndef-records"></div></details><details><summary>Informazioni tecniche</summary><dl id="tag-fields"></dl></details></section>
+<section id="nfc-memory" hidden><small>03 / MEMORIA</small><h2>Esplora i dati</h2><p id="memory-caption" class="muted"></p><p class="muted">Verde: dati presenti · Giallo: parziali · Grigio: non disponibili. Non indica lo stato di sicurezza della tessera.</p><label class="field" for="memory-search">Cerca nei blocchi dati HEX o ASCII</label><input id="memory-search" class="nfc-input" placeholder="Es. 48 45 4C oppure HEL"><div id="memory-search-results" role="status" class="muted"></div><div id="memory-grid" class="memory-grid"></div><h3 id="memory-title"></h3><div id="memory-blocks"></div><p class="muted">Visualizzazione del backup in sola lettura. I blocchi di controllo e i dati di autenticazione non vengono mostrati.</p></section>
 <section><h2>Come funziona</h2><details><summary>Quali tessere posso analizzare?</summary><p>MIFARE Classic 1K/4K/Mini, Ultralight e NTAG, oltre alle informazioni generiche degli altri backup Flipper. La lettura fisica dipende dal firmware e dalla tessera.</p></details><details><summary>Posso scrivere sulla tessera?</summary><p>Questa versione non modifica tessere né file sul Flipper. L'analisi non verifica l'autenticità del supporto e non recupera chiavi mancanti.</p></details></section></div>
-<div id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden><section><small>BACKUP LOCALI</small><h2>Le mie tessere</h2><p>Archivio privato di questo browser. Non sincronizzato con Cloudflare. I file possono contenere dati sensibili: salva solo quelli che vuoi conservare sul telefono.</p><label class="field" for="archive-search">Cerca per nome o tipo</label><input id="archive-search" class="nfc-input" placeholder="Cerca…"><div id="archive-list"></div><p id="archive-status" role="status" class="muted"></p></section><section><h2>Confronta due backup</h2><p class="muted">Confronto dei blocchi dati disponibili; non confronta chiavi o blocchi di controllo.</p><label class="field" for="compare-a">Primo backup</label><select id="compare-a"></select><label class="field" for="compare-b">Secondo backup</label><select id="compare-b"></select><button id="compare-run" style="margin-top:12px">Confronta</button><div id="compare-result" class="nfc-status" role="status"></div></section></div>
+<div id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden><section><small>BACKUP LOCALI</small><h2>Le mie tessere</h2><p>Archivio privato di questo browser. Non sincronizzato con Cloudflare. I file possono contenere dati sensibili: salva solo quelli che vuoi conservare sul telefono.</p><label class="field" for="archive-search">Cerca per nome o tipo</label><input id="archive-search" class="nfc-input" placeholder="Cerca…"><div id="archive-list"></div><p id="archive-status" role="status" class="muted"></p><p id="archive-storage" class="muted">Verifica archivio…</p></section><section><h2>Confronta due backup</h2><p class="muted">Confronto dei blocchi dati disponibili; non confronta chiavi o blocchi di controllo.</p><label class="field" for="compare-a">Primo backup</label><select id="compare-a"></select><label class="field" for="compare-b">Secondo backup</label><select id="compare-b"></select><button id="compare-run" style="margin-top:12px">Confronta</button><div id="compare-result" class="nfc-status" role="status"></div><div id="compare-meter" class="compare-meter" hidden></div></section></div>
 <div id="panel-device" role="tabpanel" aria-labelledby="tab-device" hidden><section><h2>Ambiente</h2><dl><dt>Contesto sicuro</dt><dd id="secure"></dd><dt>Web Bluetooth</dt><dd id="support"></dd><dt>Browser</dt><dd id="browser"></dd></dl><p>Su iPhone apri questa pagina in Bluefy. Attiva il Bluetooth del Flipper e scollega eventuali altre app connesse.</p></section>
 <section><h2>Dispositivo</h2><dl><dt>Stato GATT</dt><dd id="status" role="status">Disconnesso</dd><dt>Stato RPC</dt><dd id="health" role="status">Non verificato</dd><dt>Ultima risposta</dt><dd id="last-response">—</dd><dt>Riconnessione</dt><dd id="retry-state" role="status">Inattiva</dd><dt>Visibilità</dt><dd id="page-state">—</dd><dt>Ripristino sessione</dt><dd id="restore-state" role="status">—</dd><dt>Nome</dt><dd id="name">—</dd><dt>Batteria</dt><dd id="battery">—</dd><dt>Servizio seriale</dt><dd id="serial">—</dd></dl><div class="actions"><button id="connect" class="primary">Cerca e connetti</button><button id="reconnect" disabled>Riconnetti ultimo Flipper</button><button id="inspect" disabled>Verifica servizi</button><button id="disconnect" disabled>Disconnetti</button></div><p><label><input type="checkbox" id="auto-reconnect" checked> Riconnessione automatica</label></p><p><label><input type="checkbox" id="background-retry" checked> Tentativi anche in background (se consentiti)</label></p><p><label><input type="checkbox" id="keep-awake"> Mantieni schermo acceso</label> <small id="wake-state"></small></p><p><small id="recover-support"></small></p><p><small>Il ping avviene in primo piano. In background la connessione non viene chiusa volontariamente e la riconnessione è best effort. Disconnetti interrompe anche i tentativi automatici.</small></p></section>
-<section><h2>RPC · Step 02</h2><p>Comandi diagnostici: ping, versione protocollo e informazioni dispositivo. Nessuna modifica persistente.</p><dl><dt>Risultato</dt><dd id="rpc-status" role="status">Da testare</dd><dt>Ping</dt><dd id="latency">—</dd><dt>Versione RPC</dt><dd id="rpc-version">—</dd></dl><div class="actions"><button id="ping" class="primary" disabled>Test ping</button><button id="version" disabled>Versione RPC</button><button id="device-info-btn" disabled>Info dispositivo</button></div><pre id="device-info"></pre><small>Le informazioni del dispositivo possono includere identificativi: non condividerli pubblicamente.</small></section><section><h2>Log diagnostico</h2><div class="actions"><button id="copy">Copia log</button><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><p id="copy-status" role="status"></p><textarea id="copy-area" hidden readonly style="width:100%;min-height:150px;font-size:16px" aria-label="Log da copiare"></textarea><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
+<section><h2>Modalità offline · sperimentale</h2><p>Salva solo l’interfaccia, non le tessere. Attiva questa funzione esclusivamente sulla preview dev separata. Il Bluetooth richiede comunque Bluefy.</p><div class="actions"><button id="offline-on">Attiva offline</button><button id="offline-off">Disattiva offline</button></div><p id="offline-status" role="status" class="muted"></p></section><section><h2>RPC · Step 02</h2><p>Comandi diagnostici: ping, versione protocollo e informazioni dispositivo. Nessuna modifica persistente.</p><dl><dt>Risultato</dt><dd id="rpc-status" role="status">Da testare</dd><dt>Ping</dt><dd id="latency">—</dd><dt>Versione RPC</dt><dd id="rpc-version">—</dd></dl><div class="actions"><button id="ping" class="primary" disabled>Test ping</button><button id="version" disabled>Versione RPC</button><button id="device-info-btn" disabled>Info dispositivo</button></div><pre id="device-info"></pre><small>Le informazioni del dispositivo possono includere identificativi: non condividerli pubblicamente.</small></section><section><h2>Log diagnostico</h2><div class="actions"><button id="copy">Copia log</button><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><p id="copy-status" role="status"></p><textarea id="copy-area" hidden readonly style="width:100%;min-height:150px;font-size:16px" aria-label="Log da copiare"></textarea><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
 </div></main>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -217,6 +221,7 @@ const FROM_FLIPPER = '19ed82ae-ed21-4c9d-4145-228e61fe0000';
 const FLOW = '19ed82ae-ed21-4c9d-4145-228e63fe0000';
 let rpc = null, pending = null, nextId = 1;
 const hex = a => Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
+function armReply(p){clearTimeout(p.timer);const left=Math.max(0,p.deadline-Date.now());p.timer=setTimeout(()=>{if(pending===p)settle(Error('Timeout RPC: nessun avanzamento'));},Math.min(p.idle,left));}
 function settle(err, data) {
   if (!pending) return;
   const p = pending; pending = null; clearTimeout(p.timer);
@@ -224,7 +229,7 @@ function settle(err, data) {
 }
 function clearRpc() {
   if (rpc) rpc.rx.removeEventListener('characteristicvaluechanged', rpc.listener);
-  rpc = null; settle(new Error('Connessione RPC terminata'));
+  rpc = null; rpcEpoch++; settle(new Error('Connessione RPC terminata'));
 }
 async function prepareRpc(active) {
   if (rpc && rpc.server===active) return rpc;
@@ -242,7 +247,9 @@ async function prepareRpc(active) {
     if(status!==0){settle(Error('Errore RPC status '+status));return;}
     const body=fields.get(pending.expected);
     if(!(body instanceof Uint8Array)){settle(Error('Risposta RPC inattesa'));return;}
-    pending.parts.push(codec.parse(body,pending.expected===8));
+    const part=codec.parse(body,pending.expected===8);pending.parts.push(part);
+    if(pending.expected===10){const raw=part.get(1);const data=raw instanceof Uint8Array?codec.parse(raw).get(4):null;pending.received+=(data instanceof Uint8Array?data.length:0);if(pending.received>131072){settle(Error('File oltre 128 KiB'));return;}if(pending.onProgress)pending.onProgress(pending.received);}
+    armReply(pending);
     if(pending.parts.length>256){settle(Error('Troppe risposte RPC'));return;}
     if(!fields.get(3))settle(null,pending.parts);
   });
@@ -263,7 +270,13 @@ async function prepareRpc(active) {
   log('RPC: ricezione BLE abilitata.');
   return rpc;
 }
-async function sendRpc(type, expected, body) {
+let rpcTail=Promise.resolve(),rpcEpoch=0;
+function sendRpc(type,expected,body,options={}){
+  const active=server,epoch=rpcEpoch;
+  const job=rpcTail.then(()=>{if(!active||active!==server||epoch!==rpcEpoch)throw Error('Sessione RPC cambiata');return sendRpcNow(type,expected,body,options);});
+  rpcTail=job.catch(()=>{});return job;
+}
+async function sendRpcNow(type, expected, body, options={}) {
   const active=server;
   if(!active||!device?.gatt?.connected)throw Error('Flipper disconnesso');
   const link=await prepareRpc(active);
@@ -278,7 +291,7 @@ async function sendRpc(type, expected, body) {
   if(server!==active)throw Error('Connessione cambiata');
   log([7,9].includes(type)?'BLE TX: richiesta file ('+bytes.length+' byte)':'BLE TX: '+hex(bytes));
   const reply=new Promise((resolve,reject)=>{
-    pending={id,expected,parts:[],resolve,reject,timer:setTimeout(()=>settle(Error('Timeout RPC (10 s)')),10000)};
+    pending={id,expected,parts:[],resolve,reject,timer:null,idle:[8,10].includes(expected)?15000:10000,deadline:Date.now()+([8,10].includes(expected)?120000:10000),received:0,onProgress:options.onProgress};armReply(pending);
   });
   const write=async()=>{
     for(let offset=0;offset<bytes.length;offset+=20){
@@ -445,18 +458,19 @@ try{
 }catch(e){log('Bridge Bluefy non disponibile: '+error(e));}
 
 const MAX_NFC=131072, ARCHIVE_KEY='nfc-lab-archive-v1';
-let currentTag=null, archive=[], remoteDir='/ext/nfc', remoteEntries=[], selectedGroup=0;
+let currentTag=null, archive=[], remoteDir='/ext/nfc', remoteEntries=[], selectedGroup=0, baseline=null, acquisitionHistory=[];
+let archiveDb=null,archiveMode='loading',archiveWriting=false;
 const encoder=new TextEncoder();
 function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
 function clear(id){$(id).replaceChildren();}
-function switchTab(name){for(const key of ['nfc','archive','device']){$('panel-'+key).hidden=key!==name;$('tab-'+key).setAttribute('aria-selected',String(key===name));}if(name==='archive')renderArchive();if(name!=='nfc'&&screenRequested){screenStopPending=true;void stopScreen(false);}}
-for(const key of ['nfc','archive','device'])$('tab-'+key).addEventListener('click',()=>switchTab(key));
+function switchTab(name){for(const key of ['home','nfc','archive','device']){$('panel-'+key).hidden=key!==name;$('tab-'+key).setAttribute('aria-selected',String(key===name));}if(name==='archive')renderArchive();if(name==='home')renderDashboard();if(name!=='nfc'&&screenRequested){screenStopPending=true;void stopScreen(false);}}
+for(const key of ['home','nfc','archive','device'])$('tab-'+key).addEventListener('click',()=>switchTab(key));
 $('go-connect').addEventListener('click',()=>switchTab('device'));
 function nfcControls(){
   const connected=!!(server&&device?.gatt?.connected);
   $('global-state').textContent=connected?(lastVerified&&!needsCheck?'Connesso · RPC verificato':'BLE connesso · verifica RPC'):'Disconnesso';
   $('nfc-browse').disabled=busy||!connected||document.hidden||screenRequested;
-  updateScreenControls();
+  updateScreenControls();renderDashboard(false);
   $('remote-refresh').disabled=busy||!connected||screenRequested;
   $('remote-up').disabled=busy||!connected||screenRequested||remoteDir==='/ext/nfc';
   for(const node of $('remote-list').querySelectorAll('button'))node.disabled=busy||!connected||screenRequested;
@@ -499,14 +513,15 @@ function parseNfc(text,name='Backup NFC'){
 }
 function groupState(group){const states=group.rows.map(r=>!r.data?'empty':r.data.every(b=>b!=='??')?'complete':r.data.some(b=>b!=='??')?'partial':'empty');return states.every(x=>x==='complete')?'complete':states.every(x=>x==='empty')?'empty':'partial';}
 function showTag(tag){
-  currentTag=tag;selectedGroup=0;switchTab('nfc');$('nfc-detail').hidden=false;$('tag-title').textContent=tag.name;
+  currentTag=tag;selectedGroup=0;$('memory-search').value='';$('memory-search-results').textContent='';$('report-text').hidden=true;$('tag-demo').hidden=!tag.demo;$('tag-duplicate').textContent=tag.demo?'':archive.some(x=>sameBackup(x.text,tag.text))?'Backup già presente in archivio.':'';$('tag-save').disabled=!!tag.demo;$('tag-export').disabled=!!tag.demo;switchTab('nfc');$('nfc-detail').hidden=false;$('tag-title').textContent=tag.name;
   clear('tag-meta');for(const [k,v] of [['Tipo',tag.type],['Variante',tag.subtype||'—'],['UID',tag.uid],['Gruppi memoria',tag.groups.length||'—']]){const tile=el('div');tile.append(el('small',k),el('strong',v));$('tag-meta').append(tile);}
   const rows=tag.groups.flatMap(g=>g.rows),known=rows.filter(r=>r.data?.every(b=>b!=='??')).length;
   $('tag-summary').textContent=rows.length?known+' / '+rows.length+' '+(tag.classic?'blocchi dati':'pagine')+' completi nel backup (non una lettura RF in tempo reale).':'Backup riconosciuto; analisi memoria non disponibile per questo formato.';
   clear('tag-fields');
   for(const key of ['Filetype','Version','Device type','UID','ATQA','SAK','Mifare Classic type','MIFARE Classic type','Mifare Ultralight type','Pages total','Pages read','Data format version','ISO14443-4A data format version'])if(tag.fields.has(key))$('tag-fields').append(el('dt',key),el('dd',tag.fields.get(key)));
   $('nfc-memory').hidden=!tag.groups.length;renderMemory();
-  nfcStatus('Backup caricato: '+tag.name);
+  renderNdef(tag);if(!tag.demo&&!tag.fromArchive){acquisitionHistory.unshift({name:tag.name,date:Date.now()});acquisitionHistory=acquisitionHistory.slice(0,20);}renderDashboard();
+  nfcStatus((tag.demo?'Esempio sintetico: ':'Backup caricato: ')+tag.name);
 }
 function renderMemory(){
   clear('memory-grid');clear('memory-blocks');if(!currentTag?.groups.length)return;
@@ -522,15 +537,36 @@ function renderMemory(){
     $('memory-blocks').append(b);
   }
 }
-function loadArchive(){try{const a=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]');archive=Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&typeof x.name==='string').slice(0,30):[];}catch(e){archive=[];}}
-function persistArchive(next){try{localStorage.setItem(ARCHIVE_KEY,JSON.stringify(next));archive=next;return true;}catch(e){$('archive-status').textContent='Archivio non salvato: spazio insufficiente o storage non disponibile.';nfcStatus('Impossibile salvare in archivio.');return false;}}
+function legacyArchive(){try{const a=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&typeof x.name==='string').slice(0,30):[];}catch(e){return [];}}
+function idbOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open('nfc-lab',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('archive'))req.result.createObjectStore('archive');};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Archivio in uso da un’altra pagina'));});}
+function idbRead(db){return new Promise((resolve,reject)=>{const tx=db.transaction('archive','readonly'),req=tx.objectStore('archive').get('items');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error);});}
+function idbWrite(db,items){return new Promise((resolve,reject)=>{const tx=db.transaction('archive','readwrite');tx.objectStore('archive').put(items,'items');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+async function loadArchive(){
+ archive=legacyArchive();archiveMode='loading';renderArchive();renderDashboard();
+ try{
+   if(typeof indexedDB==='undefined')throw Error('IndexedDB non disponibile');
+   archiveDb=await idbOpen();const saved=await idbRead(archiveDb);
+   if(saved===undefined){await idbWrite(archiveDb,archive);}
+   else {if(!Array.isArray(saved))throw Error('Archivio non valido');archive=saved;}
+   archiveMode='indexeddb';$('archive-storage').textContent='IndexedDB · dati locali non cifrati';
+   // Keep legacy data intact for the stable v0.7 until a deliberate production migration.
+ }catch(e){const opened=!!archiveDb;archiveDb?.close();archiveDb=null;archiveMode=opened?'unavailable':'local';$('archive-storage').textContent=opened?'IndexedDB non accessibile · backup precedenti non sovrascritti':'LocalStorage · compatibilità browser';log('Archivio: '+error(e));}
+ finally{renderArchive();renderDashboard();if(currentTag&&!currentTag.demo)$('tag-duplicate').textContent=archive.some(x=>sameBackup(x.text,currentTag.text))?'Backup già presente in archivio.':'';}
+}
+async function persistArchive(next){
+ if(archiveWriting||archiveMode==='loading'||archiveMode==='unavailable'){$('archive-status').textContent='Archivio occupato: riprova.';nfcStatus('Archivio occupato: riprova.');return false;}
+ archiveWriting=true;
+ try{if(archiveMode==='indexeddb')await idbWrite(archiveDb,next);else localStorage.setItem(ARCHIVE_KEY,JSON.stringify(next));archive=next;renderDashboard();return true;}
+ catch(e){$('archive-status').textContent='Archivio non salvato: spazio insufficiente o storage non disponibile.';nfcStatus('Impossibile salvare in archivio.');return false;}
+ finally{archiveWriting=false;}
+}
 function renderArchive(){
   clear('archive-list');const query=$('archive-search').value.toLowerCase();
   for(const item of archive){let tag;try{tag=parseNfc(item.text,item.name);}catch(e){continue;}
     if(!(item.name+' '+tag.type+' '+tag.subtype).toLowerCase().includes(query))continue;
     const row=el('div',undefined,'file-row'),desc=el('div');desc.append(el('strong',item.name),el('div',tag.type+' · '+new Date(item.date).toLocaleDateString('it-IT'),'muted'));
     const actions=el('div',undefined,'actions'),open=el('button','Apri'),remove=el('button','Elimina');
-    open.addEventListener('click',()=>showTag(tag));remove.addEventListener('click',()=>{if(confirm('Eliminare questo backup dal browser?')&&persistArchive(archive.filter(x=>x.id!==item.id)))renderArchive();});actions.append(open,remove);row.append(desc,actions);$('archive-list').append(row);
+    open.addEventListener('click',()=>{tag.fromArchive=true;showTag(tag);});remove.addEventListener('click',async()=>{if(confirm('Eliminare questo backup dal browser?')&&await persistArchive(archive.filter(x=>x.id!==item.id)))renderArchive();});actions.append(open,remove);row.append(desc,actions);$('archive-list').append(row);
   }
   if(!$('archive-list').children.length)$('archive-list').append(el('p','Nessun backup trovato.','muted'));
   for(const id of ['compare-a','compare-b']){const previous=$(id).value;clear(id);const placeholder=el('option','Seleziona un backup');placeholder.value='';$(id).append(placeholder);for(const item of archive){const option=el('option',item.name);option.value=item.id;$(id).append(option);}$(id).value=previous;}
@@ -543,9 +579,9 @@ function compareTags(a,b){
   for(const i of indices){const p=x.get(i),q=y.get(i);if(!p||!q||p.includes('??')||q.includes('??')){unknown++;continue;}if(p.join('')===q.join(''))equal++;else{changed++;differences.push(i);}}
   return {equal,changed,unknown,differences};
 }
-$('compare-run').addEventListener('click',()=>{try{const a=archive.find(x=>x.id===$('compare-a').value),b=archive.find(x=>x.id===$('compare-b').value);if(!a||!b||a===b)throw Error('Seleziona due backup distinti.');const r=compareTags(parseNfc(a.text,a.name),parseNfc(b.text,b.name));$('compare-result').textContent='Uguali: '+r.equal+' · Differenti: '+r.changed+' · Non confrontabili: '+r.unknown+(r.changed?'\nBlocchi differenti: '+r.differences.join(', '):'');}catch(e){$('compare-result').textContent=e.message;}});
+$('compare-run').addEventListener('click',()=>{try{const a=archive.find(x=>x.id===$('compare-a').value),b=archive.find(x=>x.id===$('compare-b').value);if(!a||!b||a===b)throw Error('Seleziona due backup distinti.');const r=compareTags(parseNfc(a.text,a.name),parseNfc(b.text,b.name));renderCompareMeter(r);$('compare-result').textContent='Uguali: '+r.equal+' · Differenti: '+r.changed+' · Non confrontabili: '+r.unknown+(r.changed?'\nBlocchi differenti: '+r.differences.join(', '):'');}catch(e){$('compare-meter').hidden=true;$('compare-result').textContent=e.message;}});
 $('archive-search').addEventListener('input',renderArchive);
-$('tag-save').addEventListener('click',()=>{if(!currentTag)return;if(archive.some(x=>x.text===currentTag.text)){nfcStatus('Backup già presente in archivio.');return;}if(archive.length>=30){nfcStatus('Archivio pieno (30 backup). Elimina un elemento prima di salvare.');return;}if(!confirm('Salvare il backup originale in questo browser? Può contenere dati sensibili.'))return;const item={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:currentTag.name,text:currentTag.text,date:Date.now()};if(persistArchive([item,...archive])){nfcStatus('Backup salvato localmente.');renderArchive();}});
+$('tag-save').addEventListener('click',async()=>{if(!currentTag)return;if(currentTag.demo)return;if(archive.some(x=>sameBackup(x.text,currentTag.text))){nfcStatus('Backup già presente in archivio.');return;}if(archive.length>=30){nfcStatus('Archivio pieno (30 backup). Elimina un elemento prima di salvare.');return;}if(!confirm('Salvare il backup originale in questo browser? Può contenere dati sensibili.'))return;const item={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name:currentTag.name,text:currentTag.text,date:Date.now()};if(await persistArchive([item,...archive])){nfcStatus('Backup salvato localmente.');$('tag-duplicate').textContent='Backup già presente in archivio.';renderArchive();}});
 $('tag-copy').addEventListener('click',async()=>{if(!currentTag)return;const value=currentTag.name+'\n'+currentTag.type+' '+currentTag.subtype+'\n'+$('tag-summary').textContent;try{if(!navigator.clipboard?.writeText)throw Error('Clipboard non disponibile');await navigator.clipboard.writeText(value);nfcStatus('Riepilogo copiato (senza UID e dati grezzi).');}catch(e){nfcStatus(value);}});
 $('nfc-import').addEventListener('click',()=>$('nfc-file').click());
 $('nfc-file').addEventListener('change',async()=>{const f=$('nfc-file').files?.[0];if(!f)return;try{if(f.size>MAX_NFC)throw Error('File oltre 128 KiB');showTag(parseNfc(await f.text(),f.name));}catch(e){nfcStatus(error(e));}finally{$('nfc-file').value='';}});
@@ -562,20 +598,33 @@ async function nfcOperation(fn){
   finally{busy=false;controls();nfcControls();}
 }
 function localError(message){const e=Error(message);e.nfcLocal=true;return e;}
-async function browseRemote(path='/ext/nfc'){
-  await nfcOperation(async()=>{nfcStatus('Elenco file in corso…');const parts=await sendRpc(7,8,pathBody(path)),entries=[];
-    for(const part of parts)for(const bytes of part.get(1)||[]){if(!(bytes instanceof Uint8Array))continue;const file=codec.parse(bytes),name=stringValue(file.get(2)),dir=file.get(1)===1,size=file.get(3)||0;
-      if(!name||name.includes('/')||name==='.'||name==='..'||!validPath(path+'/'+name)||(!dir&&!/\.nfc$/i.test(name)))continue;entries.push({name,dir,size});}
-    remoteDir=path;remoteEntries=entries.sort((a,b)=>Number(b.dir)-Number(a.dir)||a.name.localeCompare(b.name));renderRemote();nfcStatus(entries.length+' elementi NFC trovati.');});
+async function listRemote(path){
+ const parts=await sendRpc(7,8,pathBody(path)),entries=[];
+ for(const part of parts)for(const bytes of part.get(1)||[]){if(!(bytes instanceof Uint8Array))continue;const file=codec.parse(bytes),name=stringValue(file.get(2)),dir=file.get(1)===1,size=file.get(3)||0;
+ if(!name||name.includes('/')||name==='.'||name==='..'||!validPath(path+'/'+name)||(!dir&&!/\.nfc$/i.test(name)))continue;entries.push({name,dir,size});}
+ return entries.sort((a,b)=>Number(b.dir)-Number(a.dir)||a.name.localeCompare(b.name));
 }
-async function readRemote(path,item){
-  await nfcOperation(async()=>{if(!/\.nfc$/i.test(path)||item.size>MAX_NFC)throw localError('File non supportato o oltre 128 KiB');
-    nfcStatus('Trasferimento BLE in corso…');const parts=await sendRpc(9,10,pathBody(path));let total=0;const chunks=[];
-    for(const p of parts){const raw=p.get(1);if(!(raw instanceof Uint8Array))throw localError('Risposta file non valida');const file=codec.parse(raw),data=file.get(4)||new Uint8Array();if(!(data instanceof Uint8Array))throw localError('Dati file non validi');total+=data.length;if(total>MAX_NFC)throw localError('File oltre 128 KiB');chunks.push(data);}
-    if(item.size&&total!==item.size)throw localError('Dimensione ricevuta diversa dall’elenco; aggiorna e riprova.');
-    try{showTag(parseNfc(decoderText.decode(codec.concat(...chunks)),item.name));}catch(e){throw localError(e.message);}
-  });
+async function browseRemote(path='/ext/nfc',smart=false){
+ await nfcOperation(async()=>{nfcStatus('Elenco file in corso…');const entries=await listRemote(path);
+ remoteDir=path;remoteEntries=entries;renderRemote();
+ const candidates=smart&&baseline&&baseline.device===device?.id&&baseline.generation===generation?newFiles(baseline.entries,entries):[];
+ baseline=null;
+ if(candidates.length===1&&!document.hidden&&server&&device?.gatt?.connected){nfcStatus('Nuovo backup trovato: '+candidates[0].name);await readRemoteCore(path+'/'+candidates[0].name,candidates[0]);}
+ else nfcStatus(candidates.length>1?'Più nuovi backup: scegli quello corretto.':entries.length+' elementi NFC trovati. Seleziona il backup.');});
 }
+function newFiles(before,after){const names=new Set(before.map(x=>x.name));return after.filter(x=>!x.dir&&!names.has(x.name));}
+function transferProgress(received,total){$('transfer-panel').hidden=false;const p=$('transfer-progress');if(total>0)p.value=Math.min(100,received/total*100);else p.removeAttribute('value');$('transfer-label').textContent=received.toLocaleString('it-IT')+(total?' / '+total.toLocaleString('it-IT'):'')+' byte ricevuti';}
+async function readRemoteCore(path,item){
+ if(!/\.nfc$/i.test(path)||item.size>MAX_NFC)throw localError('File non supportato o oltre 128 KiB');
+ nfcStatus('Trasferimento BLE in corso…');transferProgress(0,item.size);
+ try{
+ const parts=await sendRpc(9,10,pathBody(path),{onProgress:n=>transferProgress(n,item.size)});let total=0;const chunks=[];
+ for(const p of parts){const raw=p.get(1);if(!(raw instanceof Uint8Array))throw localError('Risposta file non valida');const file=codec.parse(raw),data=file.get(4)||new Uint8Array();if(!(data instanceof Uint8Array))throw localError('Dati file non validi');total+=data.length;if(total>MAX_NFC)throw localError('File oltre 128 KiB');chunks.push(data);}
+ if(total!==item.size)throw localError('Dimensione ricevuta diversa dall’elenco; aggiorna e riprova.');
+ try{showTag(parseNfc(decoderText.decode(codec.concat(...chunks)),item.name));$('transfer-label').textContent='Trasferimento completo · dimensione verificata';}catch(e){throw localError(e.message);}
+ }finally{$('transfer-panel').hidden=true;}
+}
+async function readRemote(path,item){await nfcOperation(()=>readRemoteCore(path,item));}
 $('nfc-browse').addEventListener('click',()=>browseRemote('/ext/nfc'));
 $('remote-refresh').addEventListener('click',()=>browseRemote(remoteDir));
 $('remote-up').addEventListener('click',()=>{if(remoteDir!=='/ext/nfc')browseRemote(remoteDir.slice(0,remoteDir.lastIndexOf('/')));});
@@ -589,12 +638,12 @@ function updateScreenControls(){
  $('scan-stop').disabled=!ready||!screenRequested;
  const fresh=!!screenFrameAt;
  for(const b of $('scan-panel').querySelectorAll('[data-key]'))b.disabled=!ready||!screenLive||screenStopPending||!fresh||screenOrientation>1;
- if(screenLive&&screenFrameAt&&Date.now()-screenFrameAt>15000)$('scan-frame').textContent='Ultimo frame: '+new Date(screenFrameAt).toLocaleTimeString('it-IT')+' · il display potrebbe essere invariato.';
+ if(screenLive&&screenFrameAt&&Date.now()-screenFrameAt>15000){$('scan-frame').textContent='Ultimo frame: '+new Date(screenFrameAt).toLocaleTimeString('it-IT')+' · display invariato o non aggiornato; verifica prima di agire.';$('scan-frame').className='muted warn';}
 }
 function resetScreen(message){
  screenRequested=false;screenLive=false;screenStopPending=false;screenFrameAt=0;screenCount=0;screenOrientation=0;
  $('scan-status').textContent=message;
- $('scan-frame').textContent='Nessun fotogramma attivo.';
+ $('scan-frame').textContent='Nessun fotogramma attivo.';$('scan-frame').className='muted';
  const ctx=$('scan-screen').getContext('2d');if(ctx)ctx.clearRect(0,0,128,64);
 }
 function framebufferPixels(data,orientation=0){
@@ -613,7 +662,7 @@ function receiveScreen(body){
  if(!(data instanceof Uint8Array)||data.length!==1024)return;
  const ctx=$('scan-screen').getContext('2d');if(!ctx)return;
  const img=ctx.createImageData(128,64);img.data.set(framebufferPixels(data,orientation));ctx.putImageData(img,0,0);
- screenOrientation=orientation;screenFrameAt=Date.now();screenCount++;
+ screenOrientation=orientation;screenFrameAt=Date.now();screenCount++;$('scan-frame').className='muted';
  $('scan-frame').textContent='Frame '+screenCount+' · '+new Date(screenFrameAt).toLocaleTimeString('it-IT')+(orientation>1?' · Orientamento verticale non supportato per i comandi':'');
  updateScreenControls();
 }
@@ -633,6 +682,7 @@ async function startScreen(){
  $('scan-panel').hidden=false;resetScreen('Avvio display remoto…');
  screenRequested=true;controls();
  const ok=await screenOperation(async()=>{
+   baseline=null;try{baseline={entries:await listRemote('/ext/nfc'),device:device?.id,generation};}catch(e){if(!/^Errore RPC status /.test(e.message))throw e;log('Smart import: elenco iniziale non disponibile');}
    try{await sendRpc(20,4);}catch(e){if(!/^Errore RPC status 19$/.test(e.message))throw e;}
    screenLive=true;
    if(document.hidden||screenStopPending){screenStopPending=true;return;}
@@ -647,7 +697,7 @@ async function stopScreen(openFiles=false){
  if(!screenRequested||busy)return false;
  const ok=await screenOperation(async()=>{await sendRpc(21,4);resetScreen('Controllo remoto terminato.');},true);
  if(!ok&&screenRequested){try{if(device?.gatt?.connected)device.gatt.disconnect();}catch(_){}reset();}
- if(openFiles&&ok&&!document.hidden){$('scan-panel').hidden=true;await browseRemote('/ext/nfc');}
+ if(openFiles&&ok&&!document.hidden){$('scan-panel').hidden=true;await browseRemote('/ext/nfc',true);}
  return ok;
 }
 async function remoteKey(key){
@@ -665,7 +715,72 @@ $('scan-stop').addEventListener('click',()=>void stopScreen(false));
 $('scan-import').addEventListener('click',()=>void stopScreen(true));
 for(const b of $('scan-panel').querySelectorAll('[data-key]'))b.addEventListener('click',()=>void remoteKey(Number(b.dataset.key)));
 
-loadArchive();renderArchive();nfcControls();
+
+function sameBackup(a,b){return a.replace(/\r\n/g,'\n').trimEnd()===b.replace(/\r\n/g,'\n').trimEnd();}
+function renderDashboard(stats=true){
+ $('home-name').textContent=device?.name||'Flipper Zero';
+ $('home-battery').textContent=$('battery').textContent||'—';$('home-ping').textContent=$('latency').textContent||'—';$('home-rpc').textContent=server?(lastVerified&&!needsCheck?'Attivo':'Verifica'):'—';
+ $('home-hint').textContent=server?'Flipper collegato.':'Connetti il Flipper per acquisire una tessera; la demo funziona offline.';
+ $('home-scan').disabled=busy||screenRequested;$('home-files').disabled=busy||screenRequested;
+ if(!stats)return;
+ $('home-count').textContent=String(archive.length);$('home-types').textContent=String(new Set(archive.map(x=>{try{return parseNfc(x.text).type}catch(_){return ''}}).filter(Boolean)).size);$('home-events').textContent=String(acquisitionHistory.length);
+}
+function showHistory(){clear('history-list');if(!acquisitionHistory.length)$('history-list').append(el('p','Nessuna acquisizione in questa sessione.','muted'));for(const item of acquisitionHistory)$('history-list').append(el('p',item.name+' · '+new Date(item.date).toLocaleTimeString('it-IT'),'record'));}
+$('home-history').addEventListener('click',showHistory);
+$('home-device').addEventListener('click',()=>switchTab('device'));
+$('home-archive').addEventListener('click',()=>switchTab('archive'));
+$('home-scan').addEventListener('click',()=>{if(!server){switchTab('device');return;}switchTab('nfc');void startScreen();});
+$('home-files').addEventListener('click',()=>{if(!server){switchTab('device');return;}switchTab('nfc');void browseRemote();});
+$('home-import').addEventListener('click',()=>{switchTab('nfc');$('nfc-file').click();});
+$('home-demo').addEventListener('click',()=>{const t=parseNfc('Filetype: Flipper NFC device\nVersion: 4\nDevice type: Mifare Classic\nMifare Classic type: 1K\nUID: 00 00 00 00\nBlock 1: 48 45 4C 4C 4F 20 44 45 4D 4F 00 00 00 00 00 00\nBlock 2: 01 02 03 04 ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??','Demo sintetica');t.demo=true;showTag(t);});
+function renderCompareMeter(r){const root=$('compare-meter');root.hidden=false;root.replaceChildren();const total=r.equal+r.changed+r.unknown;for(const [v,c] of [[r.equal,'#39b987'],[r.changed,'#ffc270'],[r.unknown,'#64748b']]){const n=el('span');n.style.width=(total?v/total*100:0)+'%';n.style.background=c;root.append(n);}}
+function searchMemory(query){
+ const q=query.trim().toUpperCase(),hexQuery=q.replace(/\s/g,'');if(!q||!currentTag?.classic)return [];
+ return currentTag.groups.flatMap((g,gi)=>g.rows.filter(r=>r.index!==0&&r.data&&(r.data.join('').includes(hexQuery)||r.data.map(x=>{const n=parseInt(x,16);return n>=32&&n<=126?String.fromCharCode(n):'·';}).join('').toUpperCase().includes(q))).map(r=>({gi,index:r.index})));
+}
+$('memory-search').addEventListener('input',()=>{const matches=searchMemory($('memory-search').value),root=$('memory-search-results');root.replaceChildren();if(!$('memory-search').value.trim())return;root.append(el('p',matches.length+' corrispondenze'));for(const m of matches.slice(0,40)){const b=el('button','Blocco '+m.index);b.addEventListener('click',()=>{selectedGroup=m.gi;renderMemory();});root.append(b);}});
+function decodeNdefRecords(bytes){
+ const out=[];let p=0,first=true,ended=false;
+ while(p<bytes.length&&out.length<64){const flags=bytes[p++];if(!!(flags&128)!==first||flags&32)throw Error('Record NDEF frammentato o non valido');first=false;
+ if(p>=bytes.length)throw Error('NDEF troncato');const typeLen=bytes[p++],short=!!(flags&16);let len=0;
+ if(p+(short?1:4)>bytes.length)throw Error('NDEF troncato');for(let i=0;i<(short?1:4);i++)len=len*256+bytes[p++];
+ let idLen=0;if(flags&8){if(p>=bytes.length)throw Error('NDEF troncato');idLen=bytes[p++];}
+ if(p+typeLen+idLen+len>bytes.length)throw Error('NDEF troncato');const type=decoderText.decode(bytes.slice(p,p+typeLen));p+=typeLen+idLen;const payload=bytes.slice(p,p+len);p+=len;
+ let value='Payload non interpretato ('+len+' byte)';
+ if((flags&7)===1&&type==='T'&&payload.length){const n=payload[0]&63;if(1+n>payload.length)throw Error('Testo NDEF troncato');value=payload[0]&128?'Testo UTF-16 non supportato':decoderText.decode(payload.slice(1+n));}
+ else if((flags&7)===1&&type==='U'&&payload.length){const prefixes=['','http://www.','https://www.','http://','https://','tel:','mailto:'];value=(prefixes[payload[0]]??('[prefisso '+payload[0]+'] '))+decoderText.decode(payload.slice(1));}
+ out.push({type:(flags&7)===1&&type==='T'?'Testo':(flags&7)===1&&type==='U'?'URI':type||'Altro',value});
+ if(flags&64){ended=true;break;}
+ }if(!ended||p!==bytes.length)throw Error('Messaggio NDEF incompleto');return out;
+}
+function type2Ndef(tag){
+ if(!tag.ultra)return [];const rows=new Map(tag.groups.flatMap(g=>g.rows).map(r=>[r.index,r.data]));
+ const cc=rows.get(3);if(!cc||cc.includes('??')||cc[0]!=='E1')return [];
+ const capacity=parseInt(cc[2],16)*8;if(!capacity||capacity>2048)return [];
+ // Restrict to standardized Type 2 user data; stop at first missing page.
+ const raw=[];for(let i=4;raw.length<capacity;i++){const page=rows.get(i);if(!page||page.includes('??'))break;raw.push(...page.map(x=>parseInt(x,16)));}
+ const bytes=raw.slice(0,capacity);let p=0;
+ while(p<bytes.length){const type=bytes[p++];if(type===0)continue;if(type===254)break;if(p>=bytes.length)break;let len=bytes[p++];if(len===255){if(p+2>bytes.length)break;len=bytes[p++]*256+bytes[p++];}if(p+len>bytes.length)break;
+ if(type===3)return decodeNdefRecords(Uint8Array.from(bytes.slice(p,p+len)));p+=len;}
+ return [];
+}
+function renderNdef(tag){const root=$('ndef-records');root.replaceChildren();$('ndef-panel').hidden=!tag.ultra;if(!tag.ultra)return;
+ try{const records=type2Ndef(tag);if(!records.length)root.append(el('p','Nessun record NDEF completo riconosciuto.','muted'));for(const rec of records)root.append(el('div',rec.type+': '+rec.value,'record'));}
+ catch(e){root.append(el('p','NDEF non interpretabile: '+e.message,'muted'));}}
+$('tag-report').addEventListener('click',()=>{if(!currentTag)return;const t=currentTag,area=$('report-text');area.hidden=false;area.value='NFC Lab · '+(t.demo?'DEMO':'Report locale')+'\nNome: '+t.name+'\nTipo: '+t.type+' '+t.subtype+'\n'+$('tag-summary').textContent+'\nEsclusi UID, dati grezzi e autenticazione.\nData: '+new Date().toLocaleString('it-IT');area.focus();area.select();});
+$('tag-export').addEventListener('click',()=>{if(!currentTag||currentTag.demo||!confirm('Esportare il backup originale? Può contenere dati sensibili.'))return;const a=el('a'),url=URL.createObjectURL(new Blob([currentTag.text],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=currentTag.name.replace(/[^\w. -]/g,'_').replace(/\.nfc$/i,'')+'.nfc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);nfcStatus('Download richiesto. Se Bluefy lo blocca, usa l’archivio locale.');});
+
+const offlineSupported=!!navigator.serviceWorker;
+$('offline-on').disabled=!offlineSupported;$('offline-off').disabled=!offlineSupported;
+$('offline-status').textContent=offlineSupported?'Disponibile se attivata esplicitamente.':'Service Worker non disponibile in questo browser.';
+$('offline-on').addEventListener('click',async()=>{
+ if(!offlineSupported||!confirm('Attivare la cache offline solo su questa preview dev?'))return;
+ try{await navigator.serviceWorker.register('./sw.js');await bounded(navigator.serviceWorker.ready,'Attivazione offline',12000);$('offline-status').textContent='Cache interfaccia attivata. Verifica riaprendo la pagina senza rete.';}catch(e){$('offline-status').textContent=error(e);}
+});
+$('offline-off').addEventListener('click',async()=>{
+ try{const reg=await navigator.serviceWorker.getRegistration();if(reg&&[reg.active,reg.waiting,reg.installing].some(w=>w?.scriptURL.endsWith('/sw.js')))await reg.unregister();if(typeof caches!=='undefined')for(const name of await caches.keys())if(name.startsWith('nfc-lab-shell-'))await caches.delete(name);$('offline-status').textContent='Cache NFC Lab rimossa; aggiorna la pagina.';}catch(e){$('offline-status').textContent=error(e);}
+});
+void loadArchive();renderArchive();renderDashboard();nfcControls();
 
 setInterval(tick,2000);
 if(wanted&&autoEnabled())resume(true);
