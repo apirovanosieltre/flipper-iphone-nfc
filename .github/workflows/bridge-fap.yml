@@ -1,0 +1,30 @@
+name: Flipper Lab Bridge FAP
+on:
+  push:
+    branches: [feature/mifare-classic-lab]
+    paths:
+      - 'firmware/flipper_lab_bridge/**'
+      - '.github/workflows/bridge-fap.yml'
+  pull_request:
+    paths:
+      - 'firmware/flipper_lab_bridge/**'
+      - '.github/workflows/bridge-fap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for official release SDK
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1
+        id: build
+        with:
+          app-dir: firmware/flipper_lab_bridge
+          sdk-channel: release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flipper-lab-bridge-${{ steps.build.outputs.suffix }}
+          path: ${{ steps.build.outputs.fap-artifacts }}
+          if-no-files-found: error

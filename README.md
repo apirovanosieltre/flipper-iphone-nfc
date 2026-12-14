@@ -100,3 +100,38 @@ Archive encryption with backup/recovery UX and migration tests; stronger file in
 ### Future expansion (point 4 — reserved, not implemented)
 
 Flipper Remote independent of NFC, microSD File Manager, Device Monitor, Backup Manager, read-only catalog of personal Sub-GHz/IR files and personal IR remote organization. Evaluate each after NFC and BLE stability. Possible umbrella name: Flipper Studio. Do not mix these modules into the current development tranche.
+
+
+## Classic Lab — feature preview
+
+Open **NFC → Classic Lab**. The module is inline, so the existing opt-in offline shell contains it without caching user files. The original acquisition UI and BLE transport remain unchanged.
+
+- Offline: read Classic Mini/1K/4K Flipper .nfc, MCT sector text, and raw .mfd/.bin (exact sizes only). Text .dump is accepted only if it has a recognized header. Partial MCT dumps require explicit variant selection when ambiguous; an apparently complete prefix may still be a partial larger card, so select its actual type. Unknown bytes remain unknown.
+- Work on a copy: only complete data blocks are editable; manufacturer and sector trailer blocks are protected. Compare complete data blocks with another backup; show HEX/ASCII, access-bit redundancy and C1/C2/C3 groups, and validated signed Value Block values. The access-bit display is not a full permission table.
+- Export MCT text or complete binary; .nfc export requires the original Flipper metadata. No invented UID, RF metadata or padding. Exports may contain sensitive bytes and require confirmation. Real MCT/Bluefy interoperability must still be tested.
+- Dictionary editor: import multiple user-provided .keys/.dict/.dic/.txt, one 12-digit HEX entry per line; normalize, deduplicate, edit, export plaintext with confirmation. Session only; no automated key discovery, cloud, or encrypted persistent vault. Existing NFC archive is unchanged and remains unencrypted.
+- RPC: the new workspace links to existing guided screen control and saved-file import, plus an application lock/storage listing probe (PB_App lock status 17/18, PB_Storage list 7/8). A successful response proves only these calls work, not NFC RF capability. No file upload, direct RF block commands, tag writes or custom FAP are implemented in this branch.
+- Official sources reviewed: https://github.com/flipperdevices/flipperzero-nfc-rpc (host utilities pinned to specific submodules, not a general NFC command API), https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/application.proto and https://github.com/flipperdevices/flipperzero-firmware/blob/dev/applications/main/nfc/nfc_app.c (stock NFC RPC callback supports session close, app exit and load file, rejects unhandled events), https://github.com/ikarus23/MifareClassicTool.
+- Before a firmware adapter: confirm exact installed firmware and RPC version; test lock/status, reconnect, read-only guided NFC with a blank lab tag and import; compare known fixture data and byte counts; define a versioned capability handshake and an explicit cancel/timeout path. Do not treat app-start or a generic data-exchange envelope as proof of direct NFC support. Any later write feature needs a separately reviewed hardware implementation and controlled blank-tag verification.
+- Regression checks: `node tests/regression.mjs` includes synthetic fixtures for Classic geometry, formats, unknown bytes, protected blocks, comparisons, access redundancy, Value Block and dictionaries. Hardware/Bluefy testing is not covered.
+
+
+
+## Diagnostic FAP bridge (protocol v1, experimental)
+
+Source: `firmware/flipper_lab_bridge/`. This is a separate application, not a firmware patch. It has no NFC/RF commands and does not access files, keys or tag data.
+
+The stock firmware exports the App RPC callback and data exchange API. A host StartRequest with argument exactly `RPC` asks the loader to supply its own RPC context. The app registers its callback and sends an APP_STARTED notification (field 58). DataExchange (field 65) is an unsolicited application data envelope in both directions; its result is separate from the command acknowledgement. The host checks both, on the same connection/epoch, before requesting a clean AppExit (47). On failure after a launch attempt it closes the RPC connection instead of blindly sending AppExit to an unknown app.
+
+The fixed v1 diagnostic request is eight bytes: magic FL, version, HELLO opcode, and four random correlation bytes. The ten-byte response echoes those bytes with reply opcode, diagnostics flag 1, RF capability 0. The nonce correlates a reply, not cryptographic authentication. All other app commands are rejected except the exit/session-close lifecycle. No raw generic commands are exposed in the PWA.
+
+### Build and install
+
+1. Confirm the firmware version on the Flipper and choose its matching SDK. The CI job builds against the latest official release SDK; this may not match your device.
+2. On a PC with Python: `python -m pip install ufbt`, then `cd firmware/flipper_lab_bridge`, `ufbt update --channel=release`, and `ufbt` (use a matching SDK if not on current official release).
+3. Copy the produced `dist/flipper_lab_bridge.fap` via qFlipper or microSD to `/ext/apps/Tools/flipper_lab_bridge.fap` (path on SD: apps/Tools). Launch from the PWA, not manually. Manual launch without an RPC context exits.
+4. Connect Bluefy, close other Flipper apps, then NFC → Classic Lab → Collegamento NFC RPC → Test adattatore FAP. Expected: diagnostics only, protocol 1, confirmed close. If it times out, disconnect/reconnect, check firmware, SDK and exact path. Do not retry repeatedly or enable RF.
+5. Check that the normal file import and reconnection still work. No NFC card is needed.
+
+CI: `.github/workflows/bridge-fap.yml` builds via official uFBT and uploads a binary artifact if successful. The JavaScript regression suite covers request/reply validation; native build, app lifecycle, firmware compatibility and BLE roundtrip still require validation. Source reference: https://developer.flipper.net/flipperzero/doxygen/rpc__app_8h.html, https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/flipper.proto, https://github.com/flipperdevices/flipperzero-ufbt.
+
