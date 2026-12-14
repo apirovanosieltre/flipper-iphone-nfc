@@ -100,3 +100,8 @@ Archive encryption with backup/recovery UX and migration tests; stronger file in
 ### Future expansion (point 4 — reserved, not implemented)
 
 Flipper Remote independent of NFC, microSD File Manager, Device Monitor, Backup Manager, read-only catalog of personal Sub-GHz/IR files and personal IR remote organization. Evaluate each after NFC and BLE stability. Possible umbrella name: Flipper Studio. Do not mix these modules into the current development tranche.
+
+
+## Offline-first (dev, r1)
+
+Enable in Dispositivo → Modalità offline while connected to Wi-Fi. Only the self-contained HTML shell is cached. Regular root/index navigations prefer cached HTML without application network fetches; on a cache miss the network is required. No polling, telemetry, automatic page reload, BLE transport changes, or changes to local NFC storage. The browser may still check its service-worker script for updates; a Bluefy native popup cannot be dismissed by page JavaScript. The network indicator uses navigator.onLine, not an Internet reachability probe. Use Aggiorna cache explicitly while online; keep the current shell if a refresh fails validation. Reopen after finishing a BLE session. Disattiva offline unregisters the lab worker and removes only its shell caches, leaving archive and preferences intact. A new release must update both the HTML marker and service-worker cache/version, and be deployed together. Test on dev preview: first activation in Wi-Fi, reopening with airplane mode and Bluetooth enabled, BLE ping and local archive, switching between Wi-Fi and cellular, manual refresh online, refresh failure offline, and disabling without deleting backups. Actual iOS/Bluefy Service Worker availability and native popup frequency remain to be verified.
