@@ -5,7 +5,7 @@ function exercise(script){
  const doc={hidden:false,getElementById(id){if(!elements.has(id))elements.set(id,node(id));return elements.get(id)},createElement(){return node()},addEventListener(n,f){events[n]=f}};
  const win={isSecureContext:true,addEventListener(){}};const nav={userAgent:'Test',bluetooth:{requestDevice(){}}};const store=new Map();const storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
  const Enc=class{encode(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}},Dec=class{decode(a){return String.fromCharCode(...a)}};
- const init=new Function('document','window','navigator','localStorage','setInterval','setTimeout','clearTimeout','TextEncoder','TextDecoder','indexedDB',script+"\nreturn {parseNfc,showTag,searchMemory,sameBackup,newFiles,decodeNdefRecords,type2Ndef,compareTags,codec,validPath,persistArchive,get:()=>({archiveMode,archive,acquisitionHistory})};");
+ const init=new Function('document','window','navigator','localStorage','setInterval','setTimeout','clearTimeout','TextEncoder','TextDecoder','indexedDB',script+"\nreturn {bridgeHello,bridgeReply,parseNfc,showTag,searchMemory,sameBackup,newFiles,decodeNdefRecords,type2Ndef,compareTags,codec,validPath,persistArchive,get:()=>({archiveMode,archive,acquisitionHistory})};");
  const a=init(doc,win,nav,storage,()=>0,()=>0,()=>{},Enc,Dec,undefined);
  const assert=(cond,message)=>{if(!cond)throw Error(message)};
  const header='Filetype: Flipper NFC device\nVersion: 4\nDevice type: Mifare Classic\nMifare Classic type: 1K\nUID: 00 00 00 00\n';
@@ -60,4 +60,17 @@ console.log('NFC Lab regression checks passed');
  rejects(()=>C.keys('xyz'),'invalid key rejection');
  rejects(()=>C.exportDump(d,'nfc'),'do not invent Flipper metadata');
  console.log('Classic Lab regression checks passed');
+}
+
+{
+ const nonce=Uint8Array.of(1,2,3,4);
+ const req=a.bridgeHello(nonce);
+ const reply=Uint8Array.of(0x46,0x4c,1,0x81,1,2,3,4,1,0);
+ assert(req.length===8&&req[0]===0x46&&req[3]===1,'bridge request format');
+ assert(a.bridgeReply(reply,nonce),'bridge diagnostic reply');
+ assert(!a.bridgeReply(reply,Uint8Array.of(1,2,3,5)),'bridge nonce mismatch');
+ assert(!a.bridgeReply(reply.slice(0,9),nonce),'bridge truncated reply');
+ const wrong=reply.slice();wrong[2]=2;assert(!a.bridgeReply(wrong,nonce),'bridge version mismatch');
+ const unsupported=reply.slice();unsupported[9]=1;assert(!a.bridgeReply(unsupported,nonce),'unexpected RF capability');
+ console.log('Bridge protocol regression checks passed');
 }
