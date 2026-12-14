@@ -115,3 +115,23 @@ Open **NFC → Classic Lab**. The module is inline, so the existing opt-in offli
 - Before a firmware adapter: confirm exact installed firmware and RPC version; test lock/status, reconnect, read-only guided NFC with a blank lab tag and import; compare known fixture data and byte counts; define a versioned capability handshake and an explicit cancel/timeout path. Do not treat app-start or a generic data-exchange envelope as proof of direct NFC support. Any later write feature needs a separately reviewed hardware implementation and controlled blank-tag verification.
 - Regression checks: `node tests/regression.mjs` includes synthetic fixtures for Classic geometry, formats, unknown bytes, protected blocks, comparisons, access redundancy, Value Block and dictionaries. Hardware/Bluefy testing is not covered.
 
+
+
+## Diagnostic FAP bridge (protocol v1, experimental)
+
+Source: `firmware/flipper_lab_bridge/`. This is a separate application, not a firmware patch. It has no NFC/RF commands and does not access files, keys or tag data.
+
+The stock firmware exports the App RPC callback and data exchange API. A host StartRequest with argument exactly `RPC` asks the loader to supply its own RPC context. The app registers its callback and sends an APP_STARTED notification (field 58). DataExchange (field 65) is an unsolicited application data envelope in both directions; its result is separate from the command acknowledgement. The host checks both, on the same connection/epoch, before requesting a clean AppExit (47). On failure after a launch attempt it closes the RPC connection instead of blindly sending AppExit to an unknown app.
+
+The fixed v1 diagnostic request is eight bytes: magic FL, version, HELLO opcode, and four random correlation bytes. The ten-byte response echoes those bytes with reply opcode, diagnostics flag 1, RF capability 0. The nonce correlates a reply, not cryptographic authentication. All other app commands are rejected except the exit/session-close lifecycle. No raw generic commands are exposed in the PWA.
+
+### Build and install
+
+1. Confirm the firmware version on the Flipper and choose its matching SDK. The CI job builds against the latest official release SDK; this may not match your device.
+2. On a PC with Python: `python -m pip install ufbt`, then `cd firmware/flipper_lab_bridge`, `ufbt update --channel=release`, and `ufbt` (use a matching SDK if not on current official release).
+3. Copy the produced `dist/flipper_lab_bridge.fap` via qFlipper or microSD to `/ext/apps/Tools/flipper_lab_bridge.fap` (path on SD: apps/Tools). Launch from the PWA, not manually. Manual launch without an RPC context exits.
+4. Connect Bluefy, close other Flipper apps, then NFC → Classic Lab → Collegamento NFC RPC → Test adattatore FAP. Expected: diagnostics only, protocol 1, confirmed close. If it times out, disconnect/reconnect, check firmware, SDK and exact path. Do not retry repeatedly or enable RF.
+5. Check that the normal file import and reconnection still work. No NFC card is needed.
+
+CI: `.github/workflows/bridge-fap.yml` builds via official uFBT and uploads a binary artifact if successful. The JavaScript regression suite covers request/reply validation; native build, app lifecycle, firmware compatibility and BLE roundtrip still require validation. Source reference: https://developer.flipper.net/flipperzero/doxygen/rpc__app_8h.html, https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/flipper.proto, https://github.com/flipperdevices/flipperzero-ufbt.
+
