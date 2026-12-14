@@ -5,7 +5,7 @@ function exercise(script){
  const doc={hidden:false,getElementById(id){if(!elements.has(id))elements.set(id,node(id));return elements.get(id)},createElement(){return node()},addEventListener(n,f){events[n]=f}};
  const win={isSecureContext:true,addEventListener(){}};const nav={userAgent:'Test',bluetooth:{requestDevice(){}}};const store=new Map();const storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
  const Enc=class{encode(s){return Uint8Array.from(s,c=>c.charCodeAt(0))}},Dec=class{decode(a){return String.fromCharCode(...a)}};
- const init=new Function('document','window','navigator','localStorage','setInterval','setTimeout','clearTimeout','TextEncoder','TextDecoder','indexedDB',script+"\nreturn {parseNfc,showTag,searchMemory,sameBackup,newFiles,decodeNdefRecords,type2Ndef,compareTags,codec,validPath,persistArchive,get:()=>({archiveMode,archive,acquisitionHistory})};");
+ const init=new Function('document','window','navigator','localStorage','setInterval','setTimeout','clearTimeout','TextEncoder','TextDecoder','indexedDB',script+"\nreturn {inspectSt25tbStructure,virtualAmountCents,virtualTransaction,virtualState:()=>({balance:virtualBalance,count:virtualOps.length}),parseNfc,showTag,searchMemory,sameBackup,newFiles,decodeNdefRecords,type2Ndef,compareTags,codec,validPath,persistArchive,get:()=>({archiveMode,archive,acquisitionHistory})};");
  const a=init(doc,win,nav,storage,()=>0,()=>0,()=>{},Enc,Dec,undefined);
  const assert=(cond,message)=>{if(!cond)throw Error(message)};
  const header='Filetype: Flipper NFC device\nVersion: 4\nDevice type: Mifare Classic\nMifare Classic type: 1K\nUID: 00 00 00 00\n';
@@ -23,6 +23,22 @@ function exercise(script){
  assert(!a.validPath('/ext/nfc/../bad.nfc'),'path confinement');
  const frame=a.codec.frame(3,8,a.codec.concat(a.codec.field(1,Uint8Array.of(1)),a.codec.field(1,Uint8Array.of(2))));let frames=[];const s=a.codec.stream(m=>frames.push(m));s.push(frame.slice(0,3));s.push(frame.slice(3));assert(frames.length===1&&a.codec.parse(frames[0].get(8),true).get(1).length===2,'fragmented repeated protobuf');
  assert(a.get().archiveMode==='local','storage fallback');
+
+ const stHeader='Filetype: Flipper NFC device\nVersion: 4\nDevice type: ST25TB\nST25TB Type: X4K\n';
+ const stBody=Array.from({length:128},(_,i)=>'Block '+i+': 00 00 00 00').join('\n')+'\nSystem OTP Block: 00 00 00 00';
+ assert(a.inspectSt25tbStructure(stHeader+stBody).complete,'ST25TB complete synthetic fixture');
+ assert(!a.inspectSt25tbStructure(stHeader+stBody+'\nBlock 0: 00 00 00 00').complete,'ST25TB duplicate');
+ assert(a.inspectSt25tbStructure(stHeader+stBody.replace('Block 127: 00 00 00 00\n','')).count===127,'ST25TB missing block');
+ assert(!a.inspectSt25tbStructure(stHeader+stBody.replace('Block 127: 00 00 00 00','Block 127: 00')).complete,'ST25TB malformed block');
+ assert(a.virtualAmountCents('2,05')===205&&a.virtualAmountCents('10')===1000,'virtual exact cents');
+ let badAmount=false;try{a.virtualAmountCents('2.005')}catch(e){badAmount=true}assert(badAmount,'virtual invalid precision');
+ doc.getElementById('virtual-amount').value='2,50';a.virtualTransaction(1);
+ doc.getElementById('virtual-amount').value='1,00';a.virtualTransaction(-1);
+ assert(a.virtualState().balance===150&&a.virtualState().count===2,'virtual independent transactions');
+ doc.getElementById('virtual-amount').value='9,00';a.virtualTransaction(-1);
+ assert(a.virtualState().balance===150&&a.virtualState().count===2,'virtual insufficient balance');
+ doc.getElementById('virtual-reset').click();
+ assert(a.virtualState().balance===0&&a.virtualState().count===0,'virtual reset');
  return {a,assert,raw};
 }
 const {a,assert,raw}=exercise(script);
