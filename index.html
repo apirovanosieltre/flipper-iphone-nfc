@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1220">
+<meta name="flipper-offline-release" content="r1">
+<link rel="icon" href="data:,">
 <title>NFC Lab | NFC Workspace</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b1220;color:#e8f0fc}
@@ -27,7 +29,7 @@ main{padding-bottom:110px}.tabs{position:fixed;top:auto;bottom:0;left:50%;transf
 <small>STEP 02 / BLE + RPC NFC WORKSPACE · v0.8-dev</small>
 <h1>NFC Lab</h1><p>Il tuo laboratorio NFC personale. Leggi, esplora e organizza le tue tessere e i backup autorizzati.</p>
 
-<div class="summary"><div><small>Flipper Zero</small><br><strong id="global-state">Disconnesso</strong></div><button id="go-connect">Connessione</button></div>
+<div class="summary"><div><small>Flipper Zero</small><br><strong id="global-state">Disconnesso</strong><br><small id="global-network">BLE indipendente dalla rete</small></div><button id="go-connect">Connessione</button></div>
 <nav class="tabs" aria-label="Sezioni" role="tablist"><button role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true">Home</button><button role="tab" id="tab-nfc" aria-controls="panel-nfc" aria-selected="false">NFC</button><button role="tab" id="tab-archive" aria-controls="panel-archive" aria-selected="false">Archivio</button><button role="tab" id="tab-device" aria-controls="panel-device" aria-selected="false">Dispositivo</button></nav>
 
 <div id="panel-home" role="tabpanel" aria-labelledby="tab-home"><section><small>STATO DISPOSITIVO</small><h2 id="home-name">Flipper Zero</h2><div class="metric-grid"><div><small>Batteria</small><strong id="home-battery">—</strong></div><div><small>Ping</small><strong id="home-ping">—</strong></div><div><small>RPC</small><strong id="home-rpc">—</strong></div></div></section><section class="nfc-hero"><small>NFC / LABORATORIO</small><h2>Acquisisci una tessera</h2><p>Controlla il Flipper, salva un backup di prova e analizzalo sul telefono.</p><button id="home-scan" class="primary">Avvia lettura guidata</button><p class="muted" id="home-hint"></p></section><div class="dash-grid"><button id="home-archive">Archivio NFC<small>Backup e confronto</small></button><button id="home-files">File dal Flipper<small>Importazione BLE</small></button><button id="home-import">Importa file<small>Apri un backup locale</small></button><button id="home-demo">Modalità demo<small>Prova con dati sintetici</small></button><button id="home-device">Dispositivo<small>Connessione e diagnostica</small></button><button id="home-history">Storico<small>Acquisizioni di questa sessione</small></button></div><section><h2>Statistiche locali</h2><div class="metric-grid"><div><small>Backup</small><strong id="home-count">0</strong></div><div><small>Tipi</small><strong id="home-types">0</strong></div><div><small>Acquisizioni</small><strong id="home-events">0</strong></div></div><div id="history-list"></div></section></div>
@@ -40,7 +42,7 @@ main{padding-bottom:110px}.tabs{position:fixed;top:auto;bottom:0;left:50%;transf
 <div id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden><section><small>BACKUP LOCALI</small><h2>Le mie tessere</h2><p>Archivio privato di questo browser. Non sincronizzato con Cloudflare. I file possono contenere dati sensibili: salva solo quelli che vuoi conservare sul telefono.</p><label class="field" for="archive-search">Cerca per nome o tipo</label><input id="archive-search" class="nfc-input" placeholder="Cerca…"><div id="archive-list"></div><p id="archive-status" role="status" class="muted"></p><p id="archive-storage" class="muted">Verifica archivio…</p></section><section><h2>Confronta due backup</h2><p class="muted">Confronto dei blocchi dati disponibili; non confronta chiavi o blocchi di controllo.</p><label class="field" for="compare-a">Primo backup</label><select id="compare-a"></select><label class="field" for="compare-b">Secondo backup</label><select id="compare-b"></select><button id="compare-run" style="margin-top:12px">Confronta</button><div id="compare-result" class="nfc-status" role="status"></div><div id="compare-meter" class="compare-meter" hidden></div></section></div>
 <div id="panel-device" role="tabpanel" aria-labelledby="tab-device" hidden><section><h2>Ambiente</h2><dl><dt>Contesto sicuro</dt><dd id="secure"></dd><dt>Web Bluetooth</dt><dd id="support"></dd><dt>Browser</dt><dd id="browser"></dd></dl><p>Su iPhone apri questa pagina in Bluefy. Attiva il Bluetooth del Flipper e scollega eventuali altre app connesse.</p></section>
 <section><h2>Dispositivo</h2><dl><dt>Stato GATT</dt><dd id="status" role="status">Disconnesso</dd><dt>Stato RPC</dt><dd id="health" role="status">Non verificato</dd><dt>Ultima risposta</dt><dd id="last-response">—</dd><dt>Riconnessione</dt><dd id="retry-state" role="status">Inattiva</dd><dt>Visibilità</dt><dd id="page-state">—</dd><dt>Ripristino sessione</dt><dd id="restore-state" role="status">—</dd><dt>Nome</dt><dd id="name">—</dd><dt>Batteria</dt><dd id="battery">—</dd><dt>Servizio seriale</dt><dd id="serial">—</dd></dl><div class="actions"><button id="connect" class="primary">Cerca e connetti</button><button id="reconnect" disabled>Riconnetti ultimo Flipper</button><button id="inspect" disabled>Verifica servizi</button><button id="disconnect" disabled>Disconnetti</button></div><p><label><input type="checkbox" id="auto-reconnect" checked> Riconnessione automatica</label></p><p><label><input type="checkbox" id="background-retry" checked> Tentativi anche in background (se consentiti)</label></p><p><label><input type="checkbox" id="keep-awake"> Mantieni schermo acceso</label> <small id="wake-state"></small></p><p><small id="recover-support"></small></p><p><small>Il ping avviene in primo piano. In background la connessione non viene chiusa volontariamente e la riconnessione è best effort. Disconnetti interrompe anche i tentativi automatici.</small></p></section>
-<section><h2>Modalità offline · sperimentale</h2><p>Salva solo l’interfaccia, non le tessere. Attiva questa funzione esclusivamente sulla preview dev separata. Il Bluetooth richiede comunque Bluefy.</p><div class="actions"><button id="offline-on">Attiva offline</button><button id="offline-off">Disattiva offline</button></div><p id="offline-status" role="status" class="muted"></p></section><section><h2>RPC · Step 02</h2><p>Comandi diagnostici: ping, versione protocollo e informazioni dispositivo. Nessuna modifica persistente.</p><dl><dt>Risultato</dt><dd id="rpc-status" role="status">Da testare</dd><dt>Ping</dt><dd id="latency">—</dd><dt>Versione RPC</dt><dd id="rpc-version">—</dd></dl><div class="actions"><button id="ping" class="primary" disabled>Test ping</button><button id="version" disabled>Versione RPC</button><button id="device-info-btn" disabled>Info dispositivo</button></div><pre id="device-info"></pre><small>Le informazioni del dispositivo possono includere identificativi: non condividerli pubblicamente.</small></section><section><h2>Log diagnostico</h2><div class="actions"><button id="copy">Copia log</button><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><p id="copy-status" role="status"></p><textarea id="copy-area" hidden readonly style="width:100%;min-height:150px;font-size:16px" aria-label="Log da copiare"></textarea><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
+<section><h2>Modalità offline</h2><p>Apri Flipper Lab dalla cache senza richieste Internet per l’interfaccia. Il Bluetooth e l’archivio restano indipendenti dalla rete. Attiva una prima volta con Internet, preferibilmente in Wi-Fi.</p><dl><dt>Rete segnalata</dt><dd id="offline-network">—</dd><dt>Cache interfaccia</dt><dd id="offline-cache">—</dd></dl><div class="actions"><button id="offline-on">Attiva offline</button><button id="offline-update">Aggiorna cache</button><button id="offline-off">Disattiva offline</button></div><p id="offline-status" role="status" class="muted"></p><small>Gli aggiornamenti sono manuali da qui; il browser può comunque controllare la versione del Service Worker. Nessuna riapertura automatica o modifica ai backup.</small></section><section><h2>RPC · Step 02</h2><p>Comandi diagnostici: ping, versione protocollo e informazioni dispositivo. Nessuna modifica persistente.</p><dl><dt>Risultato</dt><dd id="rpc-status" role="status">Da testare</dd><dt>Ping</dt><dd id="latency">—</dd><dt>Versione RPC</dt><dd id="rpc-version">—</dd></dl><div class="actions"><button id="ping" class="primary" disabled>Test ping</button><button id="version" disabled>Versione RPC</button><button id="device-info-btn" disabled>Info dispositivo</button></div><pre id="device-info"></pre><small>Le informazioni del dispositivo possono includere identificativi: non condividerli pubblicamente.</small></section><section><h2>Log diagnostico</h2><div class="actions"><button id="copy">Copia log</button><button id="export">Scarica log</button><button id="clear">Pulisci log</button></div><pre id="log" aria-live="polite"></pre><p id="copy-status" role="status"></p><textarea id="copy-area" hidden readonly style="width:100%;min-height:150px;font-size:16px" aria-label="Log da copiare"></textarea><small>Il log resta nel browser: nessun dato viene inviato a un server. Può includere il nome del dispositivo.</small></section>
 </div></main>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -770,16 +772,76 @@ function renderNdef(tag){const root=$('ndef-records');root.replaceChildren();$('
 $('tag-report').addEventListener('click',()=>{if(!currentTag)return;const t=currentTag,area=$('report-text');area.hidden=false;area.value='NFC Lab · '+(t.demo?'DEMO':'Report locale')+'\nNome: '+t.name+'\nTipo: '+t.type+' '+t.subtype+'\n'+$('tag-summary').textContent+'\nEsclusi UID, dati grezzi e autenticazione.\nData: '+new Date().toLocaleString('it-IT');area.focus();area.select();});
 $('tag-export').addEventListener('click',()=>{if(!currentTag||currentTag.demo||!confirm('Esportare il backup originale? Può contenere dati sensibili.'))return;const a=el('a'),url=URL.createObjectURL(new Blob([currentTag.text],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=currentTag.name.replace(/[^\w. -]/g,'_').replace(/\.nfc$/i,'')+'.nfc';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);nfcStatus('Download richiesto. Se Bluefy lo blocca, usa l’archivio locale.');});
 
-const offlineSupported=!!navigator.serviceWorker;
-$('offline-on').disabled=!offlineSupported;$('offline-off').disabled=!offlineSupported;
-$('offline-status').textContent=offlineSupported?'Disponibile se attivata esplicitamente.':'Service Worker non disponibile in questo browser.';
-$('offline-on').addEventListener('click',async()=>{
- if(!offlineSupported||!confirm('Attivare la cache offline solo su questa preview dev?'))return;
- try{await navigator.serviceWorker.register('./sw.js');await bounded(navigator.serviceWorker.ready,'Attivazione offline',12000);$('offline-status').textContent='Cache interfaccia attivata. Verifica riaprendo la pagina senza rete.';}catch(e){$('offline-status').textContent=error(e);}
-});
-$('offline-off').addEventListener('click',async()=>{
- try{const reg=await navigator.serviceWorker.getRegistration();if(reg&&[reg.active,reg.waiting,reg.installing].some(w=>w?.scriptURL.endsWith('/sw.js')))await reg.unregister();if(typeof caches!=='undefined')for(const name of await caches.keys())if(name.startsWith('nfc-lab-shell-'))await caches.delete(name);$('offline-status').textContent='Cache NFC Lab rimossa; aggiorna la pagina.';}catch(e){$('offline-status').textContent=error(e);}
-});
+const OFFLINE_CACHE='nfc-lab-shell-offline-r1';
+let offlineSupported=false,offlineBusy=false;
+try{offlineSupported=!!navigator.serviceWorker&&typeof caches!=='undefined';}catch(e){}
+function offlineNetwork(){
+ const value=navigator.onLine===false?'Offline':navigator.onLine===true?'Disponibile (non verificata)':'Non rilevabile';
+ $('offline-network').textContent=value;
+ $('global-network').textContent=navigator.onLine===false?'Rete assente · BLE indipendente':'BLE indipendente dalla rete';
+}
+function offlineButtons(){
+ for(const id of ['offline-on','offline-update','offline-off'])$(id).disabled=!offlineSupported||offlineBusy;
+}
+function ownedWorker(reg){return reg&&[reg.active,reg.waiting,reg.installing].some(w=>w?.scriptURL===new URL('sw.js',reg.scope).href);}
+async function offlineState(){
+ offlineNetwork();
+ if(!offlineSupported){$('offline-cache').textContent='Non supportata dal browser';return false;}
+ try{
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!ownedWorker(reg)){$('offline-cache').textContent='Non attiva';return false;}
+  const hit=await caches.match(new URL('./',reg.scope).href,{cacheName:OFFLINE_CACHE});
+  const ready=!!hit&&!!reg.active;
+  $('offline-cache').textContent=ready?(navigator.serviceWorker.controller?'Pronta · pagina controllata':'Pronta · riapri la pagina'):'In attesa o versione precedente';
+  return ready;
+ }catch(e){$('offline-cache').textContent='Non verificabile: '+error(e);return false;}
+}
+async function offlineTask(work){
+ if(!offlineSupported||offlineBusy)return;
+ offlineBusy=true;offlineButtons();
+ try{await work();}catch(e){$('offline-status').textContent=error(e);}
+ finally{offlineBusy=false;offlineButtons();await offlineState();}
+}
+offlineButtons();offlineNetwork();
+$('offline-status').textContent=offlineSupported?'Attivazione facoltativa. Nessuna richiesta periodica di rete da Flipper Lab.':'Il browser non espone Service Worker e Cache Storage: usa la pagina già aperta anche senza rete.';
+if(offlineSupported){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{void offlineState();});
+ void offlineState();
+}else $('offline-cache').textContent='Non supportata dal browser';
+window.addEventListener('online',offlineNetwork);window.addEventListener('offline',offlineNetwork);
+$('offline-on').addEventListener('click',()=>offlineTask(async()=>{
+ if(!confirm('Salvare l’interfaccia per usarla offline? È necessario Internet per la prima attivazione.'))return;
+ const reg=await bounded(navigator.serviceWorker.register('./sw.js'),'Registrazione offline',20000);
+ await bounded(navigator.serviceWorker.ready,'Attivazione offline',20000);
+ if(!ownedWorker(reg)||!await offlineState())throw Error('Cache non ancora pronta. Riprova in Wi-Fi.');
+ $('offline-status').textContent='Cache pronta. Prova a riaprire Flipper Lab senza Internet; non chiudere una sessione BLE attiva per il test.';
+}));
+$('offline-update').addEventListener('click',()=>offlineTask(async()=>{
+ const reg=await navigator.serviceWorker.getRegistration();
+ if(!ownedWorker(reg))throw Error('Attiva prima la modalità offline.');
+ if(navigator.onLine===false)throw Error('Rete assente: aggiornamento non eseguito. La cache resta disponibile.');
+ if(!confirm('Cercare aggiornamenti e aggiornare la cache usando Internet? La pagina non verrà ricaricata.'))return;
+ const previous=reg.active;
+ await bounded(reg.update(),'Controllo aggiornamenti',20000);
+ if(reg.installing||reg.waiting||reg.active!==previous){
+  $('offline-status').textContent='Nuova versione in preparazione o attivata. Verifica lo stato della cache e riapri quando non usi il Flipper.';
+  return;
+ }
+ if(!reg.active)throw Error('Service Worker non attivo.');
+ const channel=new MessageChannel();
+ try{
+  const reply=await bounded(new Promise(resolve=>{channel.port1.onmessage=e=>resolve(e.data);reg.active.postMessage({type:'FLIPPER_REFRESH_SHELL'},[channel.port2]);}),'Aggiornamento cache',20000);
+  if(!reply?.ok)throw Error(reply?.error||'Aggiornamento non riuscito');
+  $('offline-status').textContent='Cache aggiornata. Riapri la pagina quando hai terminato la sessione BLE.';
+ }finally{channel.port1.close();}
+}));
+$('offline-off').addEventListener('click',()=>offlineTask(async()=>{
+ if(!confirm('Rimuovere la cache dell’interfaccia? I backup e le preferenze non saranno cancellati.'))return;
+ const reg=await navigator.serviceWorker.getRegistration();
+ if(ownedWorker(reg))await reg.unregister();
+ for(const name of await caches.keys())if(name.startsWith('nfc-lab-shell-'))await caches.delete(name);
+ $('offline-status').textContent='Cache rimossa. Riapri online quando hai terminato la sessione BLE.';
+}));
 void loadArchive();renderArchive();renderDashboard();nfcControls();
 
 setInterval(tick,2000);
