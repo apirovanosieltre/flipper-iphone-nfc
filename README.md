@@ -100,3 +100,18 @@ Archive encryption with backup/recovery UX and migration tests; stronger file in
 ### Future expansion (point 4 — reserved, not implemented)
 
 Flipper Remote independent of NFC, microSD File Manager, Device Monitor, Backup Manager, read-only catalog of personal Sub-GHz/IR files and personal IR remote organization. Evaluate each after NFC and BLE stability. Possible umbrella name: Flipper Studio. Do not mix these modules into the current development tranche.
+
+
+## Classic Lab — feature preview
+
+Open **NFC → Classic Lab**. The module is inline, so the existing opt-in offline shell contains it without caching user files. The original acquisition UI and BLE transport remain unchanged.
+
+- Offline: read Classic Mini/1K/4K Flipper .nfc, MCT sector text, and raw .mfd/.bin (exact sizes only). Text .dump is accepted only if it has a recognized header. Partial MCT dumps require explicit variant selection when ambiguous; an apparently complete prefix may still be a partial larger card, so select its actual type. Unknown bytes remain unknown.
+- Work on a copy: only complete data blocks are editable; manufacturer and sector trailer blocks are protected. Compare complete data blocks with another backup; show HEX/ASCII, access-bit redundancy and C1/C2/C3 groups, and validated signed Value Block values. The access-bit display is not a full permission table.
+- Export MCT text or complete binary; .nfc export requires the original Flipper metadata. No invented UID, RF metadata or padding. Exports may contain sensitive bytes and require confirmation. Real MCT/Bluefy interoperability must still be tested.
+- Dictionary editor: import multiple user-provided .keys/.dict/.dic/.txt, one 12-digit HEX entry per line; normalize, deduplicate, edit, export plaintext with confirmation. Session only; no automated key discovery, cloud, or encrypted persistent vault. Existing NFC archive is unchanged and remains unencrypted.
+- RPC: the new workspace links to existing guided screen control and saved-file import, plus an application lock/storage listing probe (PB_App lock status 17/18, PB_Storage list 7/8). A successful response proves only these calls work, not NFC RF capability. No file upload, direct RF block commands, tag writes or custom FAP are implemented in this branch.
+- Official sources reviewed: https://github.com/flipperdevices/flipperzero-nfc-rpc (host utilities pinned to specific submodules, not a general NFC command API), https://github.com/flipperdevices/flipperzero-protobuf/blob/dev/application.proto and https://github.com/flipperdevices/flipperzero-firmware/blob/dev/applications/main/nfc/nfc_app.c (stock NFC RPC callback supports session close, app exit and load file, rejects unhandled events), https://github.com/ikarus23/MifareClassicTool.
+- Before a firmware adapter: confirm exact installed firmware and RPC version; test lock/status, reconnect, read-only guided NFC with a blank lab tag and import; compare known fixture data and byte counts; define a versioned capability handshake and an explicit cancel/timeout path. Do not treat app-start or a generic data-exchange envelope as proof of direct NFC support. Any later write feature needs a separately reviewed hardware implementation and controlled blank-tag verification.
+- Regression checks: `node tests/regression.mjs` includes synthetic fixtures for Classic geometry, formats, unknown bytes, protected blocks, comparisons, access redundancy, Value Block and dictionaries. Hardware/Bluefy testing is not covered.
+
