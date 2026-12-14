@@ -33,7 +33,7 @@ main{padding-bottom:110px}.tabs{position:fixed;top:auto;bottom:0;left:50%;transf
 <div id="panel-home" role="tabpanel" aria-labelledby="tab-home"><section><small>STATO DISPOSITIVO</small><h2 id="home-name">Flipper Zero</h2><div class="metric-grid"><div><small>Batteria</small><strong id="home-battery">—</strong></div><div><small>Ping</small><strong id="home-ping">—</strong></div><div><small>RPC</small><strong id="home-rpc">—</strong></div></div></section><section class="nfc-hero"><small>NFC / LABORATORIO</small><h2>Acquisisci una tessera</h2><p>Controlla il Flipper, salva un backup di prova e analizzalo sul telefono.</p><button id="home-scan" class="primary">Avvia lettura guidata</button><p class="muted" id="home-hint"></p></section><div class="dash-grid"><button id="home-archive">Archivio NFC<small>Backup e confronto</small></button><button id="home-files">File dal Flipper<small>Importazione BLE</small></button><button id="home-import">Importa file<small>Apri un backup locale</small></button><button id="home-demo">Modalità demo<small>Prova con dati sintetici</small></button><button id="home-device">Dispositivo<small>Connessione e diagnostica</small></button><button id="home-history">Storico<small>Acquisizioni di questa sessione</small></button></div><section><h2>Statistiche locali</h2><div class="metric-grid"><div><small>Backup</small><strong id="home-count">0</strong></div><div><small>Tipi</small><strong id="home-types">0</strong></div><div><small>Acquisizioni</small><strong id="home-events">0</strong></div></div><div id="history-list"></div></section></div>
 <div id="panel-nfc" role="tabpanel" aria-labelledby="tab-nfc" hidden>
 <section class="nfc-hero"><small>01 / ACQUISIZIONE</small><h2>Esplora una tessera NFC</h2><p>Acquisisci una tessera di tua proprietà con il Flipper oppure apri un backup esistente.</p><ol><li>Sul Flipper: NFC → Read, avvicina la tessera e salva il risultato.</li><li>Connetti il Flipper da questa app.</li><li>Premi «File dal Flipper» e seleziona il backup appena salvato.</li></ol><div class="actions"><button id="scan-start" class="primary" disabled>Avvia lettura guidata</button><button id="nfc-browse" disabled>File dal Flipper</button><button id="nfc-import">Importa file .nfc</button></div><input id="nfc-file" type="file" accept=".nfc,text/plain" hidden><p class="muted">Lettura guidata con display e comandi remoti del Flipper. Avvicina fisicamente la tua tessera al Flipper, non all'iPhone. Il trasferimento dei backup è in sola lettura.</p><p id="nfc-status" class="nfc-status" role="status">Pronto per importare un file.</p><div id="transfer-panel" hidden><label for="transfer-progress" id="transfer-label">Trasferimento</label><progress class="progress" id="transfer-progress" max="100"></progress></div></section>
-<section id="classic-lab"><small>MIFARE CLASSIC / LAB</small><h2>Classic Lab</h2><p class="muted">Analizza e modifica copie di backup autorizzati. Le modifiche non vengono scritte sulla tessera o sul Flipper. I file e i dizionari restano nella sessione, senza salvataggio automatico.</p><label class="field" for="cl-type">Variante (sceglila per dump parziali o ambigui)</label><select id="cl-type"><option value="">Rilevamento automatico (dump completi)</option><option>Mini</option><option>1K</option><option>4K</option></select><div class="actions"><button id="cl-import" class="primary">Importa dump</button><button id="cl-use-current">Apri backup NFC corrente</button></div><input id="cl-file" type="file" accept=".nfc,.mct,.mfd,.bin,.dump" hidden><p id="cl-status" class="nfc-status" role="status">Formati: Flipper NFC, MCT, MFD, BIN.</p><div id="cl-work" hidden><p id="cl-summary"></p><label class="field" for="cl-sector">Settore</label><select id="cl-sector"></select><div id="cl-blocks"></div><div class="actions"><button id="cl-compare">Confronta altro dump</button><button id="cl-reset">Annulla modifiche</button><button id="cl-clear">Chiudi copia</button></div><input id="cl-other" type="file" accept=".nfc,.mct,.mfd,.bin,.dump" hidden><label class="field" for="cl-format">Formato copia</label><select id="cl-format"><option value="mct">MCT testuale</option><option value="bin">MFD binario (solo completo)</option><option value="nfc">NFC (solo da originale Flipper)</option></select><button id="cl-export">Esporta copia</button></div><details><summary>Gestione dizionari di chiavi</summary><p class="muted">Solo chiavi già in tuo possesso. Nessuna ricerca automatica, invio a server o utilizzo radio. Non conservate dal Lab dopo la chiusura.</p><input id="cl-key-file" type="file" accept=".keys,.dict,.dic,.txt" multiple hidden><label class="field" for="cl-keys">Una chiave HEX di 12 caratteri per riga</label><textarea id="cl-keys" class="nfc-input" rows="6" maxlength="131072" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="actions"><button id="cl-key-import">Importa / unisci</button><button id="cl-key-normalize">Valida / deduplica</button><button id="cl-key-export">Esporta .keys</button><button id="cl-key-clear">Svuota</button></div><p id="cl-key-status" class="muted" role="status"></p></details><details><summary>Collegamento NFC RPC</summary><div class="actions"><button id="cl-rpc-probe" disabled>Verifica RPC e microSD</button><button id="cl-rpc-scan" disabled>Lettura guidata</button><button id="cl-rpc-files" disabled>Backup dal Flipper</button></div><p id="cl-rpc-status" class="muted" role="status">Connetti il Flipper per verificare la sessione.</p><p class="muted">La verifica controlla il blocco applicazioni e la lettura dell’elenco NFC, non le capacità radio. Le operazioni RF dirette e la scrittura richiedono un adattatore firmware verificato su hardware; non sono abilitate.</p></details></section>
+<section id="classic-lab"><small>MIFARE CLASSIC / LAB</small><h2>Classic Lab</h2><p class="muted">Analizza e modifica copie di backup autorizzati. Le modifiche non vengono scritte sulla tessera o sul Flipper. I file e i dizionari restano nella sessione, senza salvataggio automatico.</p><label class="field" for="cl-type">Variante (sceglila per dump parziali o ambigui)</label><select id="cl-type"><option value="">Rilevamento automatico (dump completi)</option><option>Mini</option><option>1K</option><option>4K</option></select><div class="actions"><button id="cl-import" class="primary">Importa dump</button><button id="cl-use-current">Apri backup NFC corrente</button></div><input id="cl-file" type="file" accept=".nfc,.mct,.mfd,.bin,.dump" hidden><p id="cl-status" class="nfc-status" role="status">Formati: Flipper NFC, MCT, MFD, BIN.</p><div id="cl-work" hidden><p id="cl-summary"></p><label class="field" for="cl-sector">Settore</label><select id="cl-sector"></select><div id="cl-blocks"></div><div class="actions"><button id="cl-compare">Confronta altro dump</button><button id="cl-reset">Annulla modifiche</button><button id="cl-clear">Chiudi copia</button></div><input id="cl-other" type="file" accept=".nfc,.mct,.mfd,.bin,.dump" hidden><label class="field" for="cl-format">Formato copia</label><select id="cl-format"><option value="mct">MCT testuale</option><option value="bin">MFD binario (solo completo)</option><option value="nfc">NFC (solo da originale Flipper)</option></select><button id="cl-export">Esporta copia</button></div><details><summary>Gestione dizionari di chiavi</summary><p class="muted">Solo chiavi già in tuo possesso. Nessuna ricerca automatica, invio a server o utilizzo radio. Non conservate dal Lab dopo la chiusura.</p><input id="cl-key-file" type="file" accept=".keys,.dict,.dic,.txt" multiple hidden><label class="field" for="cl-keys">Una chiave HEX di 12 caratteri per riga</label><textarea id="cl-keys" class="nfc-input" rows="6" maxlength="131072" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="actions"><button id="cl-key-import">Importa / unisci</button><button id="cl-key-normalize">Valida / deduplica</button><button id="cl-key-export">Esporta .keys</button><button id="cl-key-clear">Svuota</button></div><p id="cl-key-status" class="muted" role="status"></p></details><details><summary>Collegamento NFC RPC</summary><div class="actions"><button id="cl-rpc-probe" disabled>Verifica RPC e microSD</button><button id="cl-bridge-test" disabled>Test adattatore FAP</button><button id="cl-rpc-scan" disabled>Lettura guidata</button><button id="cl-rpc-files" disabled>Backup dal Flipper</button></div><p id="cl-bridge-status" class="nfc-status" role="status">FAP diagnostica non verificata. Installa flipper_lab_bridge.fap nella cartella Apps/Tools della microSD, poi chiudi le app aperte sul Flipper.</p><p id="cl-rpc-status" class="muted" role="status">Connetti il Flipper per verificare la sessione.</p><p class="muted">La verifica controlla il blocco applicazioni e la lettura dell’elenco NFC, non le capacità radio. Le operazioni RF dirette e la scrittura richiedono un adattatore firmware verificato su hardware; non sono abilitate.</p></details></section>
 <section id="scan-panel" hidden><small>LETTURA GUIDATA / LIVE</small><h2>Schermo del Flipper</h2><p id="scan-status" role="status" class="nfc-status">Non avviato</p><canvas id="scan-screen" class="live-screen" width="128" height="64" aria-label="Display remoto del Flipper"></canvas><p class="muted" id="scan-frame">In attesa di un fotogramma reale.</p><div class="remote-pad" aria-label="Pulsanti del Flipper"><span></span><button data-key="0" aria-label="Su">↑</button><span></span><button data-key="3" aria-label="Sinistra">←</button><button data-key="4" class="pad-ok">OK</button><button data-key="2" aria-label="Destra">→</button><span></span><button data-key="1" aria-label="Giù">↓</button><button data-key="5">Indietro</button></div><div class="remote-guide"><strong>Come acquisire la tessera</strong><ol><li>Seleziona Read nel menu NFC sul display remoto e premi OK.</li><li>Avvicina la tua tessera di prova al Flipper.</li><li>Quando la lettura è conclusa, usa Save sul display e conferma il nome proposto o scegline uno.</li><li>Premi «Ho salvato · apri file» qui sotto.</li></ol></div><div class="actions"><button id="scan-launch">Apri app NFC</button><button id="scan-import" class="primary">Ho salvato · apri file</button><button id="scan-stop">Chiudi controllo remoto</button></div><p class="muted">I pulsanti agiscono sul dispositivo reale; segui il display prima di confermare. Nessuna sequenza cieca, scrittura sulla tessera o sblocco automatico. Il salvataggio crea un backup sul Flipper.</p></section><section id="remote-panel" hidden><h2>File sul Flipper</h2><p id="remote-path" class="muted"></p><div class="actions"><button id="remote-up">Indietro</button><button id="remote-refresh">Aggiorna</button></div><div id="remote-list"></div></section>
 <section id="nfc-detail" hidden><small>02 / ANALISI</small><h2 id="tag-title">Tessera</h2><p id="tag-demo" class="demo-label" hidden>DEMO · dati sintetici, nessuna tessera reale</p><p id="tag-duplicate" class="muted"></p><div class="tiles" id="tag-meta"></div><p id="tag-summary" class="muted"></p><div class="actions"><button id="tag-save" class="primary">Salva in archivio</button><button id="tag-copy">Copia riepilogo</button><button id="tag-export">Esporta backup</button><button id="tag-report">Report</button></div><textarea id="report-text" class="nfc-input report-text" readonly hidden aria-label="Report NFC"></textarea><details id="ndef-panel" hidden><summary>Record NDEF</summary><div id="ndef-records"></div></details><details><summary>Informazioni tecniche</summary><dl id="tag-fields"></dl></details></section>
 <section id="nfc-memory" hidden><small>03 / MEMORIA</small><h2>Esplora i dati</h2><p id="memory-caption" class="muted"></p><p class="muted">Verde: dati presenti · Giallo: parziali · Grigio: non disponibili. Non indica lo stato di sicurezza della tessera.</p><label class="field" for="memory-search">Cerca nei blocchi dati HEX o ASCII</label><input id="memory-search" class="nfc-input" placeholder="Es. 48 45 4C oppure HEL"><div id="memory-search-results" role="status" class="muted"></div><div id="memory-grid" class="memory-grid"></div><h3 id="memory-title"></h3><div id="memory-blocks"></div><p class="muted">Visualizzazione del backup in sola lettura. I blocchi di controllo e i dati di autenticazione non vengono mostrati.</p></section>
@@ -221,7 +221,7 @@ const codec = (function rpcCodec(){
 const TO_FLIPPER = '19ed82ae-ed21-4c9d-4145-228e62fe0000';
 const FROM_FLIPPER = '19ed82ae-ed21-4c9d-4145-228e61fe0000';
 const FLOW = '19ed82ae-ed21-4c9d-4145-228e63fe0000';
-let rpc = null, pending = null, nextId = 1;
+let rpc = null, pending = null, nextId = 1, bridgeSession = null;
 const hex = a => Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
 function armReply(p){clearTimeout(p.timer);const left=Math.max(0,p.deadline-Date.now());p.timer=setTimeout(()=>{if(pending===p)settle(Error('Timeout RPC: nessun avanzamento'));},Math.min(p.idle,left));}
 function settle(err, data) {
@@ -231,7 +231,7 @@ function settle(err, data) {
 }
 function clearRpc() {
   if (rpc) rpc.rx.removeEventListener('characteristicvaluechanged', rpc.listener);
-  rpc = null; rpcEpoch++; settle(new Error('Connessione RPC terminata'));
+  rpc = null; bridgeSession = null; rpcEpoch++; settle(new Error('Connessione RPC terminata'));
 }
 async function prepareRpc(active) {
   if (rpc && rpc.server===active) return rpc;
@@ -244,6 +244,7 @@ async function prepareRpc(active) {
   const decoder = codec.stream(fields => {
     const id=fields.get(1)||0, status=fields.get(2)||0;
     if(fields.has(22)){receiveScreen(fields.get(22));return;}
+    if(id===0&&(fields.has(58)||fields.has(65))){receiveBridge(fields,active);return;}
     log('RPC RX: id='+id+' status='+status+' has_next='+(fields.get(3)||0));
     if(!pending || pending.id!==id)return;
     if(status!==0){settle(Error('Errore RPC status '+status));return;}
@@ -472,7 +473,7 @@ function nfcControls(){
   const connected=!!(server&&device?.gatt?.connected);
   $('global-state').textContent=connected?(lastVerified&&!needsCheck?'Connesso · RPC verificato':'BLE connesso · verifica RPC'):'Disconnesso';
   $('nfc-browse').disabled=busy||!connected||document.hidden||screenRequested;
-  for(const id of ['cl-rpc-probe','cl-rpc-files','cl-rpc-scan'])$(id).disabled=busy||!connected||document.hidden||screenRequested;
+  for(const id of ['cl-rpc-probe','cl-rpc-files','cl-rpc-scan','cl-bridge-test'])$(id).disabled=busy||!connected||document.hidden||screenRequested;
   updateScreenControls();renderDashboard(false);
   $('remote-refresh').disabled=busy||!connected||screenRequested;
   $('remote-up').disabled=busy||!connected||screenRequested||remoteDir==='/ext/nfc';
@@ -629,6 +630,66 @@ async function readRemoteCore(path,item){
 }
 async function readRemote(path,item){await nfcOperation(()=>readRemoteCore(path,item));}
 $('nfc-browse').addEventListener('click',()=>browseRemote('/ext/nfc'));
+
+const BRIDGE_PATH='/ext/apps/Tools/flipper_lab_bridge.fap';
+function bridgeHello(nonce){
+ if(!(nonce instanceof Uint8Array)||nonce.length!==4)throw Error('Nonce non valido');
+ return Uint8Array.of(0x46,0x4c,1,1,...nonce);
+}
+function bridgeReply(bytes,nonce){
+ return bytes instanceof Uint8Array&&bytes.length===10&&bytes[0]===0x46&&bytes[1]===0x4c&&bytes[2]===1&&bytes[3]===0x81&&nonce instanceof Uint8Array&&nonce.length===4&&nonce.every((v,i)=>bytes[4+i]===v)&&bytes[8]===1&&bytes[9]===0;
+}
+function receiveBridge(fields,active){
+ const s=bridgeSession;if(!s||s.server!==active||s.epoch!==rpcEpoch)return;
+ if(fields.has(58)){
+   const raw=fields.get(58);if(!(raw instanceof Uint8Array))return;
+   const state=codec.parse(raw).get(1)||0;
+   if(state===1&&s.stage==='starting')s.ready=true;
+   if(state===0&&s.stage==='closing')s.closed=true;
+   return;
+ }
+ if(fields.has(65)&&s.stage==='hello'){
+   const raw=fields.get(65);if(!(raw instanceof Uint8Array))return;
+   if(bridgeReply(codec.parse(raw).get(1),s.nonce))s.verified=true;
+ }
+}
+async function waitBridge(s,predicate,label){
+ const deadline=Date.now()+5000;
+ while(!predicate()){
+   if(bridgeSession!==s||server!==s.server||rpcEpoch!==s.epoch||document.hidden||!device?.gatt?.connected)throw Error('Sessione bridge interrotta');
+   if(Date.now()>=deadline)throw Error(label+': timeout');
+   await new Promise(resolve=>setTimeout(resolve,50));
+ }
+ if(bridgeSession!==s||server!==s.server||rpcEpoch!==s.epoch||document.hidden||!device?.gatt?.connected)throw Error('Sessione bridge interrotta');
+}
+async function testBridge(){
+ await nfcOperation(async()=>{
+  const out=$('cl-bridge-status');out.textContent='Verifica app in esecuzione…';
+  let s=null, attempted=false;
+  try{
+   const lock=await sendRpc(17,18);if(!lock.length||lock[0].get(1))throw localError('Chiudi le app aperte sul Flipper prima del test.');
+   if(document.hidden||!server||!device?.gatt?.connected)throw localError('Sessione non disponibile.');
+   const nonce=crypto.getRandomValues(new Uint8Array(4));
+   s={server,epoch:rpcEpoch,stage:'starting',ready:false,verified:false,closed:false,nonce};bridgeSession=s;
+   out.textContent='Avvio FAP diagnostica…';
+   attempted=true;
+   await sendRpc(16,4,codec.concat(codec.field(1,encoder.encode(BRIDGE_PATH)),codec.field(2,encoder.encode('RPC'))));
+   await waitBridge(s,()=>s.ready,'Avvio bridge');
+   s.stage='hello';out.textContent='Verifica messaggio e versione…';
+   await sendRpc(65,4,codec.field(1,bridgeHello(nonce)));
+   await waitBridge(s,()=>s.verified,'Risposta bridge');
+   s.stage='closing';await sendRpc(47,4);
+   await waitBridge(s,()=>s.closed,'Chiusura bridge');
+   out.textContent='Bridge verificato · protocollo 1 · diagnostica disponibile · RF non implementata · chiusura confermata.';
+  }catch(e){out.textContent='Test non completato: '+error(e)+' Verifica installazione e firmware.';
+   // Do not send an app-exit command to an unknown application. Close only our RPC session.
+   if(attempted&&s&&server===s.server&&rpcEpoch===s.epoch){try{if(device?.gatt?.connected)device.gatt.disconnect();}catch(_){}reset();}
+   throw localError(e.message);
+  }finally{if(bridgeSession===s)bridgeSession=null;}
+ });
+}
+$('cl-bridge-test').addEventListener('click',()=>void testBridge());
+
 $('cl-rpc-scan').addEventListener('click',()=>void startScreen());
 $('cl-rpc-files').addEventListener('click',()=>void browseRemote('/ext/nfc'));
 $('cl-rpc-probe').addEventListener('click',()=>void nfcOperation(async()=>{
