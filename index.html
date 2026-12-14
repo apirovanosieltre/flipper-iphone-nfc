@@ -34,6 +34,7 @@ main{padding-bottom:110px}.tabs{position:fixed;top:auto;bottom:0;left:50%;transf
 
 <div id="panel-home" role="tabpanel" aria-labelledby="tab-home"><section><small>STATO DISPOSITIVO</small><h2 id="home-name">Flipper Zero</h2><div class="metric-grid"><div><small>Batteria</small><strong id="home-battery">—</strong></div><div><small>Ping</small><strong id="home-ping">—</strong></div><div><small>RPC</small><strong id="home-rpc">—</strong></div></div></section><section class="nfc-hero"><small>NFC / LABORATORIO</small><h2>Acquisisci una tessera</h2><p>Controlla il Flipper, salva un backup di prova e analizzalo sul telefono.</p><button id="home-scan" class="primary">Avvia lettura guidata</button><p class="muted" id="home-hint"></p></section><div class="dash-grid"><button id="home-archive">Archivio NFC<small>Backup e confronto</small></button><button id="home-files">File dal Flipper<small>Importazione BLE</small></button><button id="home-import">Importa file<small>Apri un backup locale</small></button><button id="home-demo">Modalità demo<small>Prova con dati sintetici</small></button><button id="home-device">Dispositivo<small>Connessione e diagnostica</small></button><button id="home-history">Storico<small>Acquisizioni di questa sessione</small></button></div><section><h2>Statistiche locali</h2><div class="metric-grid"><div><small>Backup</small><strong id="home-count">0</strong></div><div><small>Tipi</small><strong id="home-types">0</strong></div><div><small>Acquisizioni</small><strong id="home-events">0</strong></div></div><div id="history-list"></div></section></div>
 <div id="panel-nfc" role="tabpanel" aria-labelledby="tab-nfc" hidden>
+<section id="st25tb-lab"><small>ST25TB / DIAGNOSTICA</small><h2>Coges MyKey · laboratorio</h2><p>Verifica la struttura di un backup ST25TB X4K esportato dal Flipper. Nessuna interpretazione del credito, modifica o scrittura sulla chiavetta.</p><label class="field" for="st25tb-file">Backup .nfc</label><input id="st25tb-file" class="nfc-input" type="file" accept=".nfc,text/plain"><p id="st25tb-result" class="nfc-status" role="status">Nessun file selezionato.</p><details><summary>Simulatore indipendente · solo dati virtuali</summary><p>Saldo fittizio, non associato al backup o al Flipper. Le operazioni restano nella sessione e non producono file NFC.</p><div class="tiles"><div><small>Saldo virtuale</small><strong id="virtual-balance">0,00 €</strong></div><div><small>Operazioni virtuali</small><strong id="virtual-count">0</strong></div></div><label class="field" for="virtual-amount">Importo in euro</label><input id="virtual-amount" class="nfc-input" inputmode="decimal" value="2,00" maxlength="12"><div class="actions" style="margin-top:10px"><button id="virtual-preset-2">2 €</button><button id="virtual-preset-5">5 €</button><button id="virtual-preset-10">10 €</button></div><div class="actions" style="margin-top:10px"><button id="virtual-topup" class="primary">Ricarica virtuale</button><button id="virtual-buy">Acquisto virtuale</button><button id="virtual-reset">Azzera simulazione</button></div><p id="virtual-status" role="status" class="nfc-status"></p><h3>Storico virtuale</h3><div id="virtual-history"></div></details></section>
 <section class="nfc-hero"><small>01 / ACQUISIZIONE</small><h2>Esplora una tessera NFC</h2><p>Acquisisci una tessera di tua proprietà con il Flipper oppure apri un backup esistente.</p><ol><li>Sul Flipper: NFC → Read, avvicina la tessera e salva il risultato.</li><li>Connetti il Flipper da questa app.</li><li>Premi «File dal Flipper» e seleziona il backup appena salvato.</li></ol><div class="actions"><button id="scan-start" class="primary" disabled>Avvia lettura guidata</button><button id="nfc-browse" disabled>File dal Flipper</button><button id="nfc-import">Importa file .nfc</button></div><input id="nfc-file" type="file" accept=".nfc,text/plain" hidden><p class="muted">Lettura guidata con display e comandi remoti del Flipper. Avvicina fisicamente la tua tessera al Flipper, non all'iPhone. Il trasferimento dei backup è in sola lettura.</p><p id="nfc-status" class="nfc-status" role="status">Pronto per importare un file.</p><div id="transfer-panel" hidden><label for="transfer-progress" id="transfer-label">Trasferimento</label><progress class="progress" id="transfer-progress" max="100"></progress></div></section>
 <section id="scan-panel" hidden><small>LETTURA GUIDATA / LIVE</small><h2>Schermo del Flipper</h2><p id="scan-status" role="status" class="nfc-status">Non avviato</p><canvas id="scan-screen" class="live-screen" width="128" height="64" aria-label="Display remoto del Flipper"></canvas><p class="muted" id="scan-frame">In attesa di un fotogramma reale.</p><div class="remote-pad" aria-label="Pulsanti del Flipper"><span></span><button data-key="0" aria-label="Su">↑</button><span></span><button data-key="3" aria-label="Sinistra">←</button><button data-key="4" class="pad-ok">OK</button><button data-key="2" aria-label="Destra">→</button><span></span><button data-key="1" aria-label="Giù">↓</button><button data-key="5">Indietro</button></div><div class="remote-guide"><strong>Come acquisire la tessera</strong><ol><li>Seleziona Read nel menu NFC sul display remoto e premi OK.</li><li>Avvicina la tua tessera di prova al Flipper.</li><li>Quando la lettura è conclusa, usa Save sul display e conferma il nome proposto o scegline uno.</li><li>Premi «Ho salvato · apri file» qui sotto.</li></ol></div><div class="actions"><button id="scan-launch">Apri app NFC</button><button id="scan-import" class="primary">Ho salvato · apri file</button><button id="scan-stop">Chiudi controllo remoto</button></div><p class="muted">I pulsanti agiscono sul dispositivo reale; segui il display prima di confermare. Nessuna sequenza cieca, scrittura sulla tessera o sblocco automatico. Il salvataggio crea un backup sul Flipper.</p></section><section id="remote-panel" hidden><h2>File sul Flipper</h2><p id="remote-path" class="muted"></p><div class="actions"><button id="remote-up">Indietro</button><button id="remote-refresh">Aggiorna</button></div><div id="remote-list"></div></section>
 <section id="nfc-detail" hidden><small>02 / ANALISI</small><h2 id="tag-title">Tessera</h2><p id="tag-demo" class="demo-label" hidden>DEMO · dati sintetici, nessuna tessera reale</p><p id="tag-duplicate" class="muted"></p><div class="tiles" id="tag-meta"></div><p id="tag-summary" class="muted"></p><div class="actions"><button id="tag-save" class="primary">Salva in archivio</button><button id="tag-copy">Copia riepilogo</button><button id="tag-export">Esporta backup</button><button id="tag-report">Report</button></div><textarea id="report-text" class="nfc-input report-text" readonly hidden aria-label="Report NFC"></textarea><details id="ndef-panel" hidden><summary>Record NDEF</summary><div id="ndef-records"></div></details><details><summary>Informazioni tecniche</summary><dl id="tag-fields"></dl></details></section>
@@ -853,4 +854,64 @@ $('browser').textContent = navigator.userAgent;
 log('Pagina inizializzata. Web Bluetooth: ' + supported + '; HTTPS/contesto sicuro: ' + window.isSecureContext);
 log('Ripristino all’avvio: '+(wanted?'richiesto':'non richiesto')+'; getDevices: '+canRecover());
 controls();
+
+/* ST25TB structural diagnostics: no memory values, UID or payment data retained. */
+function inspectSt25tbStructure(raw){
+ const fields=new Map(),blocks=new Set();let duplicates=0,invalid=0;
+ for(const original of raw.split(/\r?\n/)){
+  const line=original.trim();if(!line||line.startsWith('#'))continue;
+  const colon=line.indexOf(':');if(colon<0)continue;
+  const key=line.slice(0,colon).trim(),value=line.slice(colon+1).trim();
+  if(/^Block\s/i.test(key)){
+   const m=/^Block (\d+)$/i.exec(key);
+   if(!m||Number(m[1])>=128||!/^([0-9a-f]{2}\s+){3}[0-9a-f]{2}$/i.test(value)){invalid++;continue;}
+   const index=Number(m[1]);if(blocks.has(index))duplicates++;blocks.add(index);
+  }else if(['Filetype','Version','Device type','ST25TB Type','System OTP Block'].includes(key)){
+   if(fields.has(key))duplicates++;
+   fields.set(key,key==='System OTP Block'?/^([0-9a-f]{2}\s+){3}[0-9a-f]{2}$/i.test(value):value);
+  }
+ }
+ if(fields.get('Filetype')!=='Flipper NFC device'||fields.get('Version')!=='4'||fields.get('Device type')!=='ST25TB'||fields.get('ST25TB Type')!=='X4K')throw Error('Formato non supportato: serve un backup Flipper v4 ST25TB X4K.');
+ return {count:blocks.size,duplicates,invalid,otp:fields.get('System OTP Block')===true,complete:blocks.size===128&&!duplicates&&!invalid&&fields.get('System OTP Block')===true};
+}
+function virtualAmountCents(value){
+ const s=String(value).trim();if(!/^\d{1,5}([,.]\d{1,2})?$/.test(s))throw Error('Inserisci un importo positivo con al massimo due decimali.');
+ const [euros,dec='']=s.replace(',','.').split('.');
+ const cents=Number(euros)*100+Number(dec.padEnd(2,'0'));if(cents<=0)throw Error('L’importo deve essere positivo.');
+ return cents;
+}
+let virtualBalance=0,virtualOps=[];
+const virtualEuro=cents=>(cents/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+function renderVirtualLab(){
+ $('virtual-balance').textContent=virtualEuro(virtualBalance);
+ $('virtual-count').textContent=String(virtualOps.length);
+ const root=$('virtual-history');root.replaceChildren();
+ if(!virtualOps.length){root.append(el('p','Nessuna operazione virtuale.','muted'));return;}
+ for(const op of virtualOps.slice(-30).reverse())root.append(el('p',(op.delta>0?'Ricarica +':'Acquisto −')+virtualEuro(Math.abs(op.delta))+' · saldo '+virtualEuro(op.balance),'muted'));
+}
+function virtualTransaction(sign){
+ try{
+  const delta=sign*virtualAmountCents($('virtual-amount').value),next=virtualBalance+delta;
+  if(next<0)throw Error('Saldo virtuale insufficiente.');
+  if(next>99999999)throw Error('Limite del simulatore raggiunto.');
+  virtualBalance=next;virtualOps.push({delta,balance:next});renderVirtualLab();
+  $('virtual-status').textContent='Operazione virtuale completata.';
+ }catch(e){$('virtual-status').textContent=e.message;}
+}
+let st25tbReadSequence=0;
+$('st25tb-file').addEventListener('change',async()=>{
+ const token=++st25tbReadSequence,file=$('st25tb-file').files?.[0],out=$('st25tb-result');
+ if(!file){out.textContent='Nessun file selezionato.';return;}
+ try{
+  if(file.size>65536)throw Error('File troppo grande.');
+  const result=inspectSt25tbStructure(await file.text());
+  if(token!==st25tbReadSequence)return;
+  out.textContent=(result.complete?'Struttura completa.':'Struttura incompleta o non valida.')+' Blocchi validi: '+result.count+'/128. Duplicati: '+result.duplicates+'. Righe blocco non valide: '+result.invalid+'. Campo OTP: '+(result.otp?'presente e formalmente valido':'mancante o non valido')+'. Non è una verifica di autenticità.';
+ }catch(e){if(token===st25tbReadSequence)out.textContent=e.message;}
+});
+for(const amount of ['2','5','10'])$('virtual-preset-'+amount).addEventListener('click',()=>{$('virtual-amount').value=amount+',00';});
+$('virtual-topup').addEventListener('click',()=>virtualTransaction(1));
+$('virtual-buy').addEventListener('click',()=>virtualTransaction(-1));
+$('virtual-reset').addEventListener('click',()=>{virtualBalance=0;virtualOps=[];renderVirtualLab();$('virtual-status').textContent='Simulazione azzerata.';});
+
 </script></body></html>
