@@ -1,0 +1,10 @@
+App(
+    appid="flipper_lab_bridge",
+    name="Flipper Lab Bridge",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="flipper_lab_bridge_app",
+    requires=["gui"],
+    stack_size=2048,
+    fap_category="Tools",
+    fap_version=(0, 1),
+)
