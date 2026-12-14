@@ -28,3 +28,36 @@ function exercise(script){
 const {a,assert,raw}=exercise(script);
 assert(await a.persistArchive([{id:'x',name:'test',text:raw,date:0}]),'archive save');assert(a.get().archive.length===1,'archive read');
 console.log('NFC Lab regression checks passed');
+
+
+{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const lab=html.split('<script id="classic-lab-script">')[1].split('</script>')[0];
+ const C=new Function(lab.replace('classicUI(classicCore());','')+'\nreturn classicCore();')();
+ const rejects=(fn,msg)=>{let hit=false;try{fn()}catch{hit=true}assert(hit,msg)};
+ const d=C.parseBinary(new Uint8Array(1024));
+ assert(d.type==='1K'&&C.geometry('4K').length===40&&C.geometry('Mini').length===5,'Classic geometry');
+ assert(C.geometry('4K')[32].first===128&&C.geometry('4K')[39].end===255,'large sectors');
+ C.edit(d,1,'11223344556677889900AABBCCDDEEFF');
+ rejects(()=>C.edit(d,0,'00'.repeat(16)),'manufacturer block protected');
+ rejects(()=>C.edit(d,3,'00'.repeat(16)),'trailer protected');
+ const mct=C.parseMct(C.exportDump(d,'mct'));
+ assert(mct.blocks[1].join('')==='11223344556677889900AABBCCDDEEFF','MCT roundtrip');
+ assert(C.exportDump(d,'bin').length===1024,'MFD roundtrip');
+ assert(C.compare(d,C.parseBinary(new Uint8Array(1024))).different.join(',')==='1','data-only compare');
+ const partial=C.parseNfc('Filetype: Flipper NFC device\nDevice type: Mifare Classic\nMifare Classic type: 1K\nBlock 1: '+Array(16).fill('??').join(' '));
+ assert(C.exportDump(partial,'mct').includes('-'.repeat(32)),'MCT unknown representation');
+ rejects(()=>C.exportDump(partial,'bin'),'no unknown byte padding');
+ rejects(()=>C.edit(partial,1,'00'.repeat(16)),'no edit incomplete block');
+ rejects(()=>C.parseMct('+Sector: 1\n'+'00'.repeat(16)+'\n'),'partial format requires variant');
+ rejects(()=>C.parseBinary(new Uint8Array(1000)),'invalid geometry');
+ assert(C.access(C.block('000000000000FF078000000000000000')).valid,'access bit redundancy');
+ assert(!C.access(C.block('00000000000000000000000000000000')).valid,'invalid access bits');
+ assert(C.value(C.block('01000000FEFFFFFF0100000000FF00FF')).value===1,'value block decode');
+ assert(C.value(C.block('FFFFFFFF00000000FFFFFFFF00FF00FF')).value===-1,'signed value block');
+ const keys=C.keys('# synthetic\n010203040506\n010203040506\n');
+ assert(keys.entries.length===1&&keys.duplicates===1,'dictionary dedup');
+ rejects(()=>C.keys('xyz'),'invalid key rejection');
+ rejects(()=>C.exportDump(d,'nfc'),'do not invent Flipper metadata');
+ console.log('Classic Lab regression checks passed');
+}
